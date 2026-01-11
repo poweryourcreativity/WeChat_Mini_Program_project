@@ -1,0 +1,20 @@
+<view class="container" style="padding-top:{{statusBarHeight+titleBarHeight}}px">
+    <view class="header">
+        <view class="status-bar" style="height:{{statusBarHeight}}px"></view>
+        <view class="title-bar" style="height:{{titleBarHeight}}px;line-height: {{titleBarHeight}}px;">
+            <view bindtap="goBack" class="back" style="height:{{titleBarHeight}}px;">
+                <image src="../../images/back-pic.png"></image>
+            </view>
+			用户反馈
+		</view>
+    </view>
+</view>
+<view class="contact">
+    <input bindinput="getPhone" maxlength="11" placeholder="请输入你的联系方式" type="number"></input>
+</view>
+<view class="textarea">
+    <textarea bindinput="getCon" placeholder="请输入反馈信息,我们将及时改进"></textarea>
+</view>
+<view class="submit">
+    <button bindtap="goSubmit" class="btn">提交</button>
+</view>

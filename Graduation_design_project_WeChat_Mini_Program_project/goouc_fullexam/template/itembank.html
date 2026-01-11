@@ -1,0 +1,1692 @@
+<script src="{MODULE_URL}resource/library/aliyunVod/js/aliyun-oss-sdk-5.2.0.min.js"></script>
+<script src="{MODULE_URL}resource/library/aliyunVod/js/aliyun-upload-sdk-1.4.0.min.js"></script>
+<script src="{MODULE_URL}resource/library/aliyunVod/js/es6-promise.min.js"></script>
+{template "common/header"}
+<ul class="nav nav-tabs">
+    <li {if $op == 'list' || $op=='see_son'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('itembank',array('op'=>'list'))}" >试题管理</a>
+    </li>
+    <li {if $op == 'post'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('itembank',array('op'=>'post'))}" >{if empty($inputid)}添加试题{else}修改试题信息{/if}</a>
+    </li>
+    <li {if $op == 'pool'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('itembank',array('op'=>'pool'))}" >题库分类</a>
+    </li>
+    <li {if $op == 'import'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('itembank',array('op'=>'import'))}" >批量导入</a>
+    </li>
+    <li {if $op=='q_audio' || $op=='q_audio_post' || $op=='q_audio_select' || $op=='q_audio_son_post'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('itembank',array('op'=>'q_audio'))}" >语音题</a>
+    </li>
+    <li {if $op == 'knowledge_cate'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('itembank',array('op'=>'knowledge_cate','oop'=>'list'))}" >知识点分类</a>
+    </li>
+    <!-- <li {if $op == 'type_cate'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('itembank',array('op'=>'type_cate','oop'=>'list'))}">类型分类</a>
+    </li> -->
+    <!-- <li {if $op == 'q_year'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('itembank',array('op'=>'q_year','oop'=>'list'))}">试题年份</a>
+    </li> -->
+</ul>
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; margin-top: -30px; margin-left: -150px; }
+    .modeladd li{
+        padding-top: 5px;
+        padding-bottom: 5px;
+        list-style: none;
+        width: 100%;
+        float: left;
+    }
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+{if $op == 'list'}
+<div class="container" style="margin-left:0;background-color:transparent;width:100%;">
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="navbar-form navbar-left" role="search">
+                <input type="hidden" name="c" value="site">
+                <input type="hidden" name="a" value="entry">
+                <input type="hidden" name="m" value="goouc_fullexam">
+                <input type="hidden" name="do" value="itembank">
+                <div class="form-group " >试题类型：
+                    <select name="type"  class="form-control" style="width:200px">
+                        <option value="0">--全部--</option>
+                        {loop $test_type $k $v}
+                        <option value="{$k}" {if $_GPC['type'] == $k}selected{/if}>{$v}</option>
+                        {/loop}
+                    </select>
+                </div>
+                <div class="form-group " >所属题库：
+                    <select name="libraryid"  class="form-control" style="width:200px">
+                        <option value="0">--全部--</option>
+                        {loop $type_list $k $v}
+                        <option value="{$v['id']}" {if $_GPC['type'] == $v['id']}selected{/if}>{$v['name']}</option>
+                        {/loop}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="text" name="keyword" class="form-control" placeholder="题目/题目ID" value="{$_GPC['keyword']}">
+                </div>
+                <button type="submit"  class="btn btn-default bg-green">搜索</button>
+            </form>
+            <a href="{php echo $this->createWebUrl('itembank',array('op'=>'down_question'))}" class="btn btn-success btn-sm" style="margin-top:8px;float:right;" >导出试题</a>
+
+        </div>
+    </div>
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center"><input type="checkbox" id="boxid" onclick="setAllNo()" ></th>
+                        <th>ID</th>
+                        <th>题目</th>
+                        <th>状态</th>
+                        <th>类型</th>
+                        <th>作答人次</th>
+                        <th>正答率</th>
+                        <th>题库</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {loop $list $item}
+                <tr>
+                    <td style="text-align: center;">
+                        <input type="checkbox" value="{$item['id']}" name="test">
+                    </td>
+                    <td>{$item['id']}</td>
+                    <td>{$item['title']}</td>
+                    <td>
+                        <a class="btn btn-sm {if $item['display']==1}btn-info{else}btn-danger{/if}" href="{php echo $this->createWebUrl('itembank',array('op'=>'up_display','question_id'=>$item['id'],'display'=>$item['display']))}">
+                            {if $item['display']==1}
+                                已审核
+                            {else}
+                                未审核
+                            {/if}
+                        </a>
+                    </td>
+                    <td>{$test_type[$item['type']]}</td>
+                    <td>{if $item['type']!=5}{$item['anum']}{/if}</td>
+                    <td>{if $item['type']!=5}{$item['right_lv']}{/if}</td>
+                    <td>
+                        {loop $type_list $v}
+                        {if $v['id'] == $item['libraryid']}{$v['name']}{/if}
+                        {/loop}
+                    </td>
+                    <td>
+                        <a href="{if $item['type']!=5}{php echo $this->createWebUrl('itembank', ['op' => 'post','id'=>$item['id']])}{else}{php echo $this->createWebUrl('itembank', ['op' => 'see_son','id'=>$item['id']])}{/if}" class="btn btn-sm {if $item['type']!=5}btn-success{else}btn-warning{/if}" >{if $item['type']!=5}修改{else}点击查看{/if}</a>
+                        <a {if $item['type']==5}style="display:none;"{/if} href="{php echo $this->createWebUrl('itembank', ['op' => 'delete','id'=>$item['id']])} " class="btn btn-sm btn-danger " onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                    </td>
+                </tr>
+                {/loop}
+                </tbody>
+                <tfoot>
+                <tr >
+                    <th colspan="9">
+                        <a class="btn btn-info btn-sm" href="{php echo $this->createWebUrl('itembank',array('op'=>'import'))}">批量导入</a>
+                        <button class="btn btn-danger btn-sm" onclick="batch(3)">批量删除</button>
+                        <button class="btn btn-default btn-sm" onclick="up_status(1)">批量审核</button>
+                        <button class="btn btn-default btn-sm" onclick="up_status(2)">批量未审核</button>
+                    </th>
+                </tr>
+                </tfoot>
+            </table>
+            {$page}
+        </div>
+    </div>
+</div>
+<script>
+    //批量改状态
+    function up_status(status) {
+        var checkbox = $('input[type="checkbox"]');
+        var dat = [];
+        for(var i=0; i<checkbox.length; i++) {
+            if($(checkbox[i]).prop('checked')) {
+                dat.push($(checkbox[i]).val());
+            }
+        }
+        $.ajax({
+            type: 'post',
+            url: "{php echo $this->createWebUrl('itembank',array('op'=>'up_status'))}",
+            data: {arrayid:dat,status:status},
+            success:function(res) {
+                var res = JSON.parse(res);
+                if(res.code == 200) {
+                    xhToast(res.mess);
+                    setTimeout(function() {
+                        location.reload();
+                    },2000);
+                }
+            }
+        })
+    }
+
+    //批量删除
+    function batch(status){
+        var checkbox = $('input[type="checkbox"]');
+        var dat = [];
+        for(var i=0;i<checkbox.length;i++){
+            console.log(checkbox[i]);
+            if($(checkbox[i]).prop('checked')){
+                dat.push($(checkbox[i]).val());
+            }
+        }
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("itembank",array("op"=>"cstatus"))}',
+            data:{arrayid:dat,status:status},
+            success:function(res){
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.reload();
+                    },2000);
+                }
+            }
+        });
+    }
+    //全选 反全选
+    function setAllNo(){
+        var box = document.getElementById("boxid");
+        var loves = document.getElementsByName("test");
+        if(box.checked == false){
+            for (var i = 0; i < loves.length; i++) {
+                loves[i].checked = false;
+            }
+        }else{
+            for (var i = 0; i < loves.length; i++) {
+                loves[i].checked = true;
+            }
+        }
+    }
+</script>
+{elseif $op == 'see_son'}
+<div class="row clearfix">
+    <div class="col-md-12 column">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>题目</th>
+                <th>状态</th>
+                <th>作答人次</th>
+                <th>正答率</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $son $item}
+            <tr>
+                <td>{$item['id']}</td>
+                <td>{$item['title']}</td>
+                <td>
+                    {if $item['display']==1}
+                        <span style="color:green;">已审核</span>
+                    {else}
+                        <span style="color:red;">未审核</span>
+                    {/if}
+                </td>
+                <td>{$item['donum']}</td>
+                <td>{$item['right_lv']}</td>
+            </tr>
+            {/loop}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{elseif $op == 'post'}
+<form action="" method="post" class="form-horizontal form">
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red;">*</span>试题类型</label>
+        <div class="col-sm-9">
+            {loop $test_type $k $v}
+            <label class="radio-inline">
+                {if !empty($item['type'])}
+                    {if $item['type'] == $k}
+                    <input type="radio" value="{$k}" name="type"  checked>{$v}
+                    {/if}
+                {else}
+                <input type="radio" value="{$k}"  name="type" >{$v}
+                {/if}
+            </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label"  style="width:98px;">知识点分类</label>
+        <div class="col-sm-9">
+            {loop $knowledge_cate $key $val}
+                <label class="radio-inline">
+                    {if !empty($item['knowledge'])}
+                        <input type="checkbox" value="{$val['id']}" name="knowledge[]" {if !empty($item)} {if in_array($val['id'], $item['knowledge'])} checked {/if} {/if}>{$val['name']}
+                    {else}
+                        <input type="checkbox" value="{$val['id']}" name="knowledge[]" >{$val['name']}
+                    {/if}
+                </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <!-- <div class="form-group">
+        <label class="col-sm-2 control-label"  style="width:98px;">类型分类</label>
+        <div class="col-sm-9">
+            {loop $type_classification $key $val}
+                <label class="radio-inline">
+                    {if !empty($item['type_classification'])}
+                        <input type="checkbox" value="{$val['id']}" name="type_classification[]" {if !empty($item)} {if in_array($val['id'], $item['type_classification'])} checked {/if} {/if}>{$val['name']}
+                    {else}
+                        <input type="checkbox" value="{$val['id']}" name="type_classification[]" >{$val['name']}
+                    {/if}
+                </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div> -->
+
+    <!-- <div class="form-group">
+        <label class="col-sm-2 control-label"  style="width:98px;">试题年份</label>
+        <div class="col-sm-9">
+            {loop $q_year $key $val}
+            <label class="radio-inline">
+                {if !empty($item['q_year'])}
+                    <input type="checkbox" value="{$val['id']}" name="q_year[]" {if !empty($item)} {if in_array($val['id'], $item['q_year'])} checked {/if} {/if}>{$val['name']}
+                {else}
+                    <input type="checkbox" value="{$val['id']}" name="q_year[]" >{$val['name']}
+                {/if}
+            </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div> -->
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label"  style="width:98px;"><span style="color:red;">*</span>试题题库</label>
+        <div class="col-sm-9">
+            <select name="libraryid" class="form-control">
+                <option value="0" {if empty($item)}selected{/if}>未分类</option>
+                {loop $type_list $v}
+                <option value="{$v['id']}" {if $item['libraryid'] == $v['id']}selected{/if}>{$v['name']}</option>
+                {/loop}
+            </select>
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">难度等级</label>
+        <div class="col-sm-9">
+            <select name="level" class="form-control">
+                {loop $level_exam_type $k $v}
+                    <option value="{$k}" {if $item['level'] == $k}selected{/if}>{$v}</option>
+                {/loop}
+            </select>
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red;">*</span>试题标题</label>
+        <div class="col-sm-9">
+            <input type="text" name="title" class="form-control" value="{$item['title']}">
+            <p class="help-block">此内容仅作为试题列表显示<span class=" tit_ty5" style="display:none;">(例:听第10段材料,回答第17至20题)</span></p>
+        </div>
+    </div>
+
+    <div class="form-group ">
+        <label class="col-sm-2 control-label" style="width:98px;">试题题目</label>
+        <div class="col-sm-9">
+            <textarea name="question" id="" cols="30" rows="10" style="width:100%">{$item['question']}</textarea>
+            <p class="help-block"><span class="mes">填空型试题，需要填写的地方用中文状态下【】表示</span><span class=" tit_ty5" style="display:none;">(例:听第10段材料,回答第17至20题)</span></p>
+        </div>
+    </div>
+
+    <div class="form-group ty5">
+        <label class="col-sm-2 control-label" style="width:98px;">题目图片</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_multi_image('qimage',unserialize($item['qimage']));}
+            <span class="help-block">可批量上传图片，选填</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">题目音频</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_audio('qaudio',$item['qaudio']);}
+        </div>
+    </div>
+
+    <div class="form-group vid_aud ty5" >
+        <label class="col-sm-2 control-label" style="width:98px;" id="hkg_title">题目视频</label>
+        <div class="col-sm-10">
+            <input type="file" {if $item['qvideo'] == ''}style="display:block"{else}style="display:none"{/if} name="file" id="files" value=""  accept="video/mp4" class="btn btn-default"/>
+            <div id="edit" class="btn btn-danger" style="{if $item['qvideo']!= ''}display:block;{else}display:none;{/if}width:135px;">修改已上传文件</div>
+            <input type="hidden" id="file_size"  value="0">
+            <input type="hidden" id="uploadAuth" value="">
+            <input type="hidden" id="uploadAddress" value="">
+            <input type="hidden" id="video_audio" name="video_audio" value="{$item['qvideo']}">
+            <div class="col-md-6 column" id="hkg_jd" style="display: none;margin-top: 20px;margin-left:-16px;width:328px">
+                <div class="progress active progress-striped">
+                    <div class="progress-bar" id="jd" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="">
+                    </div>
+                </div>
+            </div>
+            <div>上传成功后服务器需要一定的转码时间，无法直接预览，转码完成后在前台才能观看，需要时间与视频大小相关！</div>
+        </div>
+    </div>
+
+    <!--选择题 包括单选 多选-->
+    <!--选项-->
+    <div class="form-group " id="xuanxiang" {if empty($item)}style="display: none;"{else}{if $item['type'] != 5}style="display: block;"{/if}{/if}>
+        <label class="col-sm-2 control-label" style="width:98px;">选项</label>
+            <div class="col-xs-12 col-sm-9">
+                <p class="form-control-static">
+                    <label class="radio-inline">
+                        <input type="radio" name="a_type" value="0" onclick="a_typeck(0)"  {if $item['a_type'] == 0}checked=""{/if}> &nbsp;文字&nbsp;&nbsp;
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="a_type" value="1" onclick="a_typeck(1)" {if $item['a_type'] == 1}checked=""{/if}> &nbsp;图片&nbsp;&nbsp;
+                    </label>
+                </p>
+                <!--选项类型-->
+                <!--文字答案-->
+                <ul id="modeladd_0" class="modeladd" style="{if $item['a_type']==0}display: block;{else}display:none;{/if}">
+                    <li id="options0_0" style="display:block;">A、&nbsp;<input type="txt" name="askoptions0[A]" value="{$item['option']['A']}" size="80" class="t_input"></li>
+                    <li id="options0_1" style="display:block;">B、&nbsp;<input type="txt" name="askoptions0[B]" value="{$item['option']['B']}" size="80" class="t_input"></li>
+                    <li id="options0_2" style="display:block;">C、&nbsp;<input type="txt" name="askoptions0[C]" value="{$item['option']['C']}" size="80" class="t_input"></li>
+                    <li id="options0_3" style="display:block;">D、&nbsp;<input type="txt" name="askoptions0[D]" value="{$item['option']['D']}" size="80" class="t_input"></li>
+                    <li id="options0_4" style="display:block;">E、&nbsp;<input type="txt" name="askoptions0[E]" value="{$item['option']['E']}" size="80" class="t_input"></li>
+                    <li id="options0_5" style="display:block;">F、&nbsp;<input type="txt" name="askoptions0[F]" value="{$item['option']['F']}" size="80" class="t_input"></li>
+                </ul>
+                <!--图片答案-->
+                <ul id="modeladd_1" style="{if $item['a_type']==1}display:block{else}display:none;{/if}" class="modeladd">
+                    <li id="options1_0" style="display:block;">
+                        <span style="float:left; width:40px;">A、</span>
+                        <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[A]',$item['option']['A']);}
+                        </span>
+                    </li>
+                    <li id="options1_1" style="display:block;">
+                        <span style="float:left; width:40px;">B、</span>
+                        <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[B]',$item['option']['B']);}
+                        </span>
+                    </li>
+                    <li id="options1_2" style="display:block;">
+                        <span style="float:left; width:40px;">C、</span>
+                        <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[C]',$item['option']['C']);}
+                        </span>
+                    </li>
+                    <li id="options1_3" style="display:block;">
+                        <span style="float:left; width:40px;">D、</span>
+                        <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[D]',$item['option']['D']);}
+                        </span>
+                    </li>
+                    <li id="options1_4" style="display:block;">
+                        <span style="float:left; width:40px;">E、</span>
+                        <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[E]',$item['option']['E']);}
+                        </span>
+                    </li>
+                    <li id="options1_5" style="display:block;">
+                        <span style="float:left; width:40px;">F、</span>
+                        <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[F]',$item['option']['F']);}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </span>
+    </div>
+    <!--答案-->
+    <div class="form-group ty5" id="answer_hkg" {if $item}style="display:block"{else}style="display:none"{/if}>
+        <label class="col-sm-2 control-label" style="width:98px;">答案</label>
+        <span>
+            <div class="col-sm-9" id="answer_1" {if $item['type'] == 1}style="display:block"{else}style="display:none"{/if}>
+                <label class="radio-inline" id="answer1_0">
+                    <input type="radio" value="A"  name="answer_1" {if $item['rightkey'] == 'A'}checked{/if}>&nbsp;A&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_1">
+                    <input type="radio" value="B"  name="answer_1" {if $item['rightkey'] == 'B'}checked{/if}>&nbsp;B&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_2">
+                    <input type="radio" value="C"  name="answer_1" {if $item['rightkey'] == 'C'}checked{/if}>&nbsp;C&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_3">
+                    <input type="radio" value="D"  name="answer_1" {if $item['rightkey'] == 'D'}checked{/if}>&nbsp;D&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_4">
+                    <input type="radio" value="E"  name="answer_1" {if $item['rightkey'] == 'E'}checked{/if}>&nbsp;E&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_5">
+                    <input type="radio" value="F"  name="answer_1" {if $item['rightkey'] == 'F'}checked{/if}>&nbsp;F&nbsp;&nbsp;
+                </label>
+                <span class="help-block"></span>
+            </div>
+            <div class="col-sm-9" {if $item['type'] == 2}style="display:block"{else}style="display:none"{/if} id="answer_2">
+                <label class="radio-inline" id="answer2_0">
+                    <input type="checkbox" value="A"  name="answer_2[]" {if !empty($item)}{if in_array('A',$item['rightkey'])}checked{/if}{/if}>&nbsp;A&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer2_1">
+                    <input type="checkbox" value="B"  name="answer_2[]" {if !empty($item)}{if in_array('B',$item['rightkey'])}checked{/if}{/if}>&nbsp;B&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer2_2">
+                    <input type="checkbox" value="C"  name="answer_2[]" {if !empty($item)}{if in_array('C',$item['rightkey'])}checked{/if}{/if}>&nbsp;C&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer2_3">
+                    <input type="checkbox" value="D"  name="answer_2[]" {if !empty($item)}{if in_array('D',$item['rightkey'])}checked{/if}{/if}>&nbsp;D&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer2_4">
+                    <input type="checkbox" value="E"  name="answer_2[]" {if !empty($item)}{if in_array('E',$item['rightkey'])}checked{/if}{/if}>&nbsp;E&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer2_5">
+                    <input type="checkbox" value="F"  name="answer_2[]" {if !empty($item)}{if in_array('F',$item['rightkey'])}checked{/if}{/if}>&nbsp;F&nbsp;&nbsp;
+                </label>
+                <span class="help-block"></span>
+            </div>
+            <div class="col-sm-9" {if $item['type'] == 3}style="display:block"{else}style="display:none"{/if} id="answer_3">
+                <label class="radio-inline" id="answer3_0">
+                    <input type="radio" value="A"  name="answer_3" {if $item['rightkey'] == 'A'}checked{/if}>&nbsp;正确&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer3_1">
+                    <input type="radio" value="B"  name="answer_3" {if $item['rightkey'] == 'B'}checked{/if}>&nbsp;错误&nbsp;&nbsp;
+                </label>
+                <span class="help-block"></span>
+            </div>
+            <div class="col-sm-9" {if $item['type'] == 4}style="display:block"{else}style="display:none"{/if} id="answer_4">
+                <input type="text" name="answer_4" class="form-control" value="{$item['rightkey']}">
+                <span class="help-block">使用【答案1】【答案2】...的方式</span>
+            </div>
+            <div class="col-sm-9" style="display:none" id="answer_5">
+                <span class="help-block"></span>
+            </div>
+        </span>
+    </div>
+    <!--解析-->
+    <div class="form-group ">
+        <label class="col-sm-2 control-label" style="width:98px;">答案解析</label>
+        <div class="col-sm-9">
+            {php echo tpl_ueditor('analysis',$item['analysis']);}
+        </div>
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-9 col-xs-12" style="margin-left:98px;">
+            {php echo tpl_form_field_audio('analysis_audio',$item['analysis_audio'])}
+        </div>
+    </div>
+
+    <div class="form-group ">
+        <label class="col-sm-2 control-label" style="width:98px;">解析附加图片</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_multi_image('aimage',unserialize($item['aimage']));}
+            <span class="help-block">选填</span>
+        </div>
+    </div>
+
+    <!--     
+    <div class="form-group">
+        <label class="col-sm-2 control-label" id="z_title">视频解析</label>
+        <div class="col-sm-10">
+            <input type="file" {if $item['analysis_video'] == ''}style="display:block"{else}style="display:none"{/if} name="file_ana" id="files_ana" value=""  accept="video/mp4" class="btn btn-default"/>
+            <div id="edit_ana" class="btn btn-danger" style="{if $item['analysis_video']!= ''}display:block;{else}display:none;{/if}width:135px;">修改已上传文件</div>
+            <input type="hidden" id="file_size_ana"  value="0">
+            <input type="hidden" id="uploadAuth_ana" value="">
+            <input type="hidden" id="uploadAddress_ana" value="">
+            <input type="hidden" id="video_audio_ana" name="video_audio_ana" value="{$item['analysis_video']}">
+            <div class="col-md-6 column" id="z_jd" style="display: none;margin-top: 20px;margin-left:-16px;width:328px">
+                <div class="progress active progress-striped">
+                    <div class="progress-bar" id="zz_jd" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="">
+                    </div>
+                </div>
+            </div>
+            <div>上传成功后服务器需要一定的转码时间，无法直接预览，转码完成后在前台才能观看，需要时间与视频大小相关！</div>
+        </div>
+    </div> -->
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" onclick="return check();" />
+        </div>
+    </div>
+</form>
+<script>
+    $(document).ready(function() {
+        var objp = $('input[name="type"]');
+        objp.change(function(){
+            for(i=0; i<objp.length;i++)    {
+                if(objp[i].checked){
+                    //切换答题卡
+                    changeanswer(objp[i].value);
+                    //切换答题选项
+                    typeck(objp[i].value);
+                    if(objp[i].value == 5){
+                        $(".mes").hide();
+                        $(".tit_ty5").show();
+                        $(".ty5").hide();
+                        $("#xuanxiagn").hide();
+                        $('#answer_hkg').hide();
+                    }else{
+                        $(".mes").show();
+                        $(".ty5").show();
+                        $(".tit_ty5").hide();
+                        //显示答案行
+                        $('#answer_hkg').show();
+                    }
+
+                }
+            }
+        });
+    });
+    //切换答题卡
+    function changeanswer(n) {
+        $('#answer_'+n).show();
+        $('#answer_'+n).siblings().hide();
+    }
+    function typeck(idp) {
+        if(idp == 1 || idp == 2){
+            $('#xuanxiang').show();
+
+        }else{
+
+            $('#xuanxiang').hide();
+        }
+    }
+    //切换选择题选项类型
+    function a_typeck(idm) {
+        for(var n=0;n<3;n++){
+            if(n == idm){
+                document.getElementById("modeladd_"+idm).style.display= "block";
+            }else{
+                document.getElementById("modeladd_"+n).style.display= "none";
+            }
+        }
+    }
+    //添加正确答案选项
+    function modeladd(){
+        var obj = document.getElementsByName("a_type");  //这个是以标签的name来取控件
+        for(i=0; i<obj.length;i++)    {
+            if(obj[i].checked)    {
+                a_typeck(obj[i].value);
+                var anumb = i;
+            }
+        }
+        var typelx = $('input[name="type"]:checked').val();
+        var omNum = 0;
+        for(var i=0;i<10;i++){
+            if(document.getElementById("options"+anumb+"_"+i).style.display != "none"){
+                omNum += 1;
+            }
+        }
+        var omNumnext = omNum;
+        if(omNumnext > 9){
+            xhToast('最多只能设置十个选项');
+            return false;
+        }
+        console.log(typelx);
+        document.getElementById("options"+anumb+"_"+omNumnext).style.display = "";
+        document.getElementById("answer"+typelx+"_"+omNumnext).style.display = ""
+    }
+    //ajax 提交
+</script>
+<script type="text/javascript">
+    //问题视频上传
+    var uploader = new AliyunUpload.Vod({
+        retryCount: 5,
+        'onUploadFailed': function (uploadInfo, code, message) {
+            log('0');
+        },
+        'onUploadSucceed': function (uploadInfo) {
+            $('#files').val('');
+            $('#files').hide();
+            $('#edit').show();
+            log('0');
+        },
+        'onUploadProgress': function (uploadInfo, totalSize, loadedPercent) {
+            // log("正在上传:文件名：" + uploadInfo.file.name + ", 大小:" + ((totalSize/1024)/1024).toFixed(2) + "MB, 进度:" + (loadedPercent * 100.00).toFixed(2) + "%");
+            log((loadedPercent * 100.00).toFixed(2) );
+        },
+        onUploadCanceled:function(uploadInfo){
+            // log("用户取消上传文件：" + uploadInfo.file.name);
+        },
+        'onUploadstarted': function (uploadInfo) {
+            if (isVodMode()) {
+                if(!uploadInfo.video_audio)//这个文件没有上传异常
+                {
+                    //mock 上传凭证，实际产品中需要通过接口获取
+                    var uploadAuth = document.getElementById("uploadAuth").value;
+                    var uploadAddress = document.getElementById("uploadAddress").value;
+                    var video_audio = document.getElementById("video_audio").value;
+                    //实际环境中调用调用点播的获取上传凭证接口
+                    //https://help.aliyun.com/document_detail/55407.html?spm=a2c4g.11186623.6.629.CH7i3X
+                    //获取上传凭证后，调用setUploadAuthAndAddress
+                    uploader.setUploadAuthAndAddress(uploadInfo, uploadAuth, uploadAddress,video_audio);
+                }
+                else//如果videoId有值，根据videoId刷新上传凭证
+                {
+                    //mock 上传凭证 实际产品中需要通过接口获取
+                    var uploadAuth = document.getElementById("uploadAuth").value;
+                    var uploadAddress = document.getElementById("uploadAddress").value;
+                    //实际环境中调用点播的刷新上传凭证接口，获取凭证
+                    //https://help.aliyun.com/document_detail/55408.html?spm=a2c4g.11186623.6.630.BoYYcY
+                    //获取上传凭证后，调用setUploadAuthAndAddress
+                    uploader.setUploadAuthAndAddress(uploadInfo, uploadAuth, uploadAddress);
+                }
+            }
+            // log("开始上传文件：" + uploadInfo.file.name + ", endpoint:" + uploadInfo.endpoint + ", bucket:" + uploadInfo.bucket + ", object:" + uploadInfo.object);
+            log('0');
+        },
+        'onUploadEnd':function(uploadInfo){
+            // log("上传结束：已成功上传文件");
+            log("0");
+        }
+    });
+
+    //监听选择文件事件
+    var filef = function(event){
+        var file = event.target.files[0];
+        var file_size = parseFloat((file.size/1024)/1024).toFixed(2);
+        //判断一下之前有没有选择过视频  有的话删除阿里云信息
+        $('#file_size').val(file_size);
+        var url = "{php echo $this->createWebUrl('itembank')}";
+        $.ajax({
+            type:'POST',
+            url:url,
+            data: {filename:file.name,op:'vedio_audio'},
+            dataType: "json",
+            success:function(res){
+                console.log(res);
+                $('#uploadAuth').val(res.UploadAuth);
+                $('#uploadAddress').val(res.UploadAddress);
+                $('#video_audio').val(res.VideoId);
+                addfile();
+            },
+            fail: function(res){
+                log("获取上传信息失败，请刷新重试!");
+            }
+        });
+    };
+
+    document.getElementById("files").addEventListener('change',filef);
+
+    function addfile(){
+        var file = document.getElementById('files').files;
+        var userData;
+        if(isVodMode()){
+            userData = '{"Vod":{"StorageLocation":"","UserData":{"IsShowWaterMark":"true","Priority":"7"}}}';
+        }else{
+            userData = '{"Vod":{"StorageLocation":"","Title":"'+file[0].name+'","Description":"","CateId":"","Tags":"","UserData":""}}';
+        }
+
+        // log('待上传文件：'+file[0].name);
+        log('0');
+        if(isVodMode()){
+            uploader.addFile(file[0],null,null,null,userData);
+        }
+        uploader.startUpload();
+    }
+
+    function isVodMode(){
+        var uploadAuth = document.getElementById('uploadAuth').value;
+        return (uploadAuth && uploadAuth.length > 0);
+    };
+
+    var textarea = document.getElementById('textarea');
+    function log(value){
+        if(!value){
+            return;
+        }
+        if(Math.floor(Number(value)) <= 0 || Math.floor(Number(value)) >= 100){
+            $('#hkg_jd').fadeOut()
+            if(Math.floor(Number(value)) == 100){
+                $('#hkg_tk').fadeIn()
+                var timer=setTimeout(function(){
+                    $('#hkg_tk').fadeOut()
+                },2000)
+            }
+        }else{
+            $('#jd').css({width:value+'%'});
+            $('#hkg_jd').fadeIn()
+        }
+    }
+
+    //修改已上传的音/视频
+    $('#edit').on('click',function(){
+        var r = confirm('你确定要删除已上传视频吗？数据无价，请谨慎删除');
+        if(r == true){
+            var key = $('#video_audio').val();
+            var url = "{php echo $this->createweburl('itembank')}";
+            var testid = "{$item['id']}";
+            $.ajax({
+                type:"POST",
+                url:url,
+                data:{key:key,op:'changefile',testid:testid},
+                success:function(res){
+                    var res = JSON.parse(res);
+                    if(res.RequestId != ''){
+                        $('#files').css({'display':'block'});
+                        $('#edit').css({'display':'none'});
+                        // $('#btn').css({'display':'none'});
+                        $('#video_audio').val('');
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+{elseif $op == 'pool'}
+    
+    {if $oop == 'list'}
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <td style="width:60px">ID</td>
+                    <td style="width:500px">题库名称</td>
+                    <td style="width:100px">价格</td>
+                    <td style="width:100px">学员专享</td>
+                    <td style="width:100px">状态</td>
+                    <td style="width:150px">操作</td>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['id']}</td>
+                        <td>{$item['name']}</td>
+                        <td>
+                            {if $item['price'] > 0}<span class="btn btn-warning btn-sm">￥{$item['price']}</span>{else}<span class="btn btn-success btn-sm ">免费</span>{/if}
+                        </td>
+                        <td>
+                            {if $item['is_student'] == 1}<span class="btn btn-success btn-sm ">是</span>{else}<span class="btn btn-warning btn-sm">否</span>{/if}
+                        </td>
+                        <td>
+                            {if $item['status'] == 1}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'pool', 'oop' => 'status', 'id' => $item['id'], 'status'=>2))}" class="btn btn-success btn-sm">显示</a>{else}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'pool', 'oop' => 'status', 'id' => $item['id'], 'status'=>1))}" class="btn btn-warning btn-sm ">隐藏</a>{/if}
+                        </td>
+                        <td style="text-align:left;">
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'pool', 'oop' => 'edit', 'id' => $item['id'], 'pid' => $item['pid']))}" class="btn btn-default btn-sm">修改</a>
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'pool', 'oop' => 'delete', 'id' => $item['id']))}" onclick="return confirm('确认删除吗？');return false;" title="删除" data-toggle="tooltip" data-placement="bottom" class="btn btn-default btn-sm">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+            {$pager}
+        </div>
+    </div>
+    <a href="{php echo $this->createWebUrl('itembank', array('op' => 'pool', 'oop' => 'edit'))}" class="btn btn-success"><i class="fa fa-plus"></i> 新增题库</a>
+
+    {elseif $oop == 'edit'}
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">题库名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['name']}" class="form-control" name="name" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">价格</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['price']}" class="form-control" name="price" >
+                <span class="help-block">0代表免费</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">学员专享</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="is_student" {if !isset($item['is_student']) || $item['is_student'] != 1}checked{/if}>否</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="is_student" {if $item['is_student'] == 1 }checked{/if}>是</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>禁用</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>启用</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="id" value="{$id}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block"/>
+            </div>
+        </div>
+    </form>
+
+    {/if}
+
+{elseif $op == 'import'}
+<div class="container" style="margin-left:0px;background-color:transparent;width:100%;">
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <div class="panel-group" id="panel-407579">
+
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <a class="panel-title" data-toggle="collapse" data-parent="#panel-407579" href="#panel-element-803413">下载导入模板<----点我</a>
+                    </div>
+                    <div id="panel-element-803413" class="panel-collapse collapse in">
+                        <div class="panel-body">
+                            <label >
+                                <p>导入前说明<br>
+                                    题型：“1”为单选题，“2”为多选题，“3”为判断题，“4”为填空题<br>
+                                    试题标题、题目以及解析：文本信息，请填写在一个单元格内<br>
+                                    选项设置：选择题每一项选项单独占一格直接填写选项内容即可，判断 填空不需要设置选项，请留空。<br>
+                                    正确答案：多选题正确答案用英文逗号','隔开；判断题答案 A为正确  B为错误；填空题答案每个空的答案用【】包含；多个答案中间不需要连接符（注意空格）<br>
+                                </p>
+                                <div>
+                                    <img src="{MODULE_URL}images/img/example_z.png" alt="效果图" style="width:100%">
+                                </div>
+                            </label>
+                           <a href='{php echo $this->createWebUrl("itembank",array("op"=>"dowexample"))}' class="btn btn-success" style="float: right" >下载</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <a class="panel-title" data-toggle="collapse" data-parent="#panel-407579" href="#panel-element-412383">导入试题<----点我</a>
+                    </div>
+                    <div id="panel-element-412383" class="panel-collapse collapse">
+                        <div class="panel-body">
+
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">设置要添加到的题库</label>
+                                <div class="col-sm-9">
+                                    <select name="libraryid" class="form-control">
+                                        <option value="0">--选择题库--</option>
+                                        {loop $libiary $item}
+                                        <option value="{$item['id']}">{$item['name']}</option>
+                                        {/loop}
+                                    </select>
+                                    <span class="help-block">描述</span>
+                                </div>
+                            </div>
+                             <div class="form-group">
+                                <label class="col-sm-2 control-label">设置知识点分类</label>
+                                <div class="col-sm-9">
+                                    {loop $knowledge_cate $key $val}
+                                        <label class="radio-inline">
+                                            <input type="checkbox" value="{$val['id']}" name="knowledge[]" >{$val['name']}
+                                        </label>
+                                    {/loop}
+                                    <span class="help-block"></span>
+                                </div>
+                            </div>
+
+                                <div class="form-group">
+                                    <div class="form-group">
+                                        <label class=" col-sm-2  control-label">导入数据文件</label>
+                                        <div class="col-sm-9">
+                                            <form id="upxls" enctype="multipart/form-data" class="form-inline" method="post" action="">
+                                                <input  type="file" id="xls" name="xls" >
+                                                <span class="help-block">导入数据只支持xls格式</span>
+                                                <a name="submit" class="btn btn-info " onclick="upload()">确定导入</a>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function upload(){
+        var formdata = new FormData(document.getElementById('upxls'));
+        formdata.append('libraryid',$('select[name="libraryid"]').val());
+
+        var arry = new Array();
+        $(":checked[name='knowledge[]']").each(function () {
+                arry.push($(this).val())
+        });
+        formdata.append('knowledge',arry);
+
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("itembank",array("op"=>"uploadxls"))}',
+            data:formdata,
+            cache: !1,
+            contentType: !1,
+            processData: !1,
+            success:function(res){
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.href = '{php echo $this->createWebUrl("itembank",array("op"=>"list"))}';
+                    },2000);
+                }
+            }
+        });
+    }
+</script>
+{elseif $op == 'q_audio'}
+<div class="container" style="margin-left:0;background-color:transparent;width:100%;">
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>标题</th>
+                    <th>类型</th>
+                    <th>状态</th>
+                    <th>添加状态</th>
+                    <th>题库</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {loop $list $item}
+                <tr>
+                    <td>{$item['id']}</td>
+                    <td>{$item['title']}</td>
+                    <td>{$test_type[$item['type']]}</td>
+                    <td>{if $item['display']==1}<span style="color:green;">已审核</span>{else}<span style="color:red;">未审核</span>{/if}</td>
+                    <td>{if $item['son_status']==1}<span style="color:green;">已添加</span>{else}<span style="color:red;">未添加</span>{/if}</td>
+                    <td>
+                        {loop $type_list $v}
+                        {if $v['id'] == $item['libraryid']}{$v['name']}{/if}
+                        {/loop}
+                    </td>
+                    <td>
+                        <a href="{php echo $this->createWebUrl('itembank',['op'=>'q_audio_select','id'=>$item['id']])}" class="btn btn-sm btn-info">查看题目</a>
+                        <a href="{php echo $this->createWebUrl('itembank',['op'=>'q_audio_son_post','pid'=>$item['id']])}" class="btn btn-sm btn-warning">添加题目</a>
+                        <a href="{php echo $this->createWebUrl('itembank', ['op' => 'q_audio_post','id'=>$item['id']])}" class="btn btn-sm btn-success" >修改</a>
+                        <a href="{php echo $this->createWebUrl('itembank', ['op' => 'q_audio_delete','id'=>$item['id']])}" class="btn btn-sm btn-danger" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                    </td>
+                </tr>
+                {/loop}
+                </tbody>
+                <tfoot>
+                <tr >
+                    <th colspan="7">
+                        <a class="btn btn-info btn-sm" href="{php echo $this->createWebUrl('itembank',array('op'=>'post'))}">添加语音题</a>
+                    </th>
+                </tr>
+                </tfoot>
+            </table>
+            {$page}
+        </div>
+    </div>
+</div>
+
+{elseif $op == 'q_audio_post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red;">*</span>试题类型</label>
+        <div class="col-sm-9">
+            {loop $test_type $k $v}
+            <label class="radio-inline">
+                {if !empty($item['type'])}
+                {if $item['type'] == $k}
+                <input type="radio" value="{$k}" name="type"  checked>{$v}
+                {/if}
+                {else}
+                <input type="radio" value="{$k}"  name="type" >{$v}
+                {/if}
+            </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">知识点</label>
+        <div class="col-sm-9">
+            {loop $knowledge_cate $key $val}
+            <label class="radio-inline">
+                {if !empty($item['knowledge'])}
+                <input type="checkbox" value="{$val['id']}" name="knowledge[]" {if !empty($item)} {if in_array($val['id'], $item['knowledge'])} checked {/if} {/if}>{$val['name']}
+                {else}
+                <input type="checkbox" value="{$val['id']}" name="knowledge[]" >{$val['name']}
+                {/if}
+            </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <!-- <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">类型分类</label>
+        <div class="col-sm-9">
+            {loop $type_classification $key $val}
+            <label class="radio-inline">
+                {if !empty($item['type_classification'])}
+                <input type="checkbox" value="{$val['id']}" name="type_classification[]" {if !empty($item)} {if in_array($val['id'], $item['type_classification'])} checked {/if} {/if}>{$val['name']}
+                {else}
+                <input type="checkbox" value="{$val['id']}" name="type_classification[]" >{$val['name']}
+                {/if}
+            </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div> -->
+
+    <!-- <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">试题年份</label>
+        <div class="col-sm-9">
+            {loop $q_year $key $val}
+            <label class="radio-inline">
+                {if !empty($item['q_year'])}
+                <input type="checkbox" value="{$val['id']}" name="q_year[]" {if !empty($item)} {if in_array($val['id'], $item['q_year'])} checked {/if} {/if}>{$val['name']}
+                {else}
+                <input type="checkbox" value="{$val['id']}" name="q_year[]" >{$val['name']}
+                {/if}
+            </label>
+            {/loop}
+            <span class="help-block"></span>
+        </div>
+    </div> -->
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red;">*</span>试题题库</label>
+        <div class="col-sm-9">
+            <select name="libraryid" class="form-control">
+                <option value="0" {if empty($item)}selected{/if}>未分类</option>
+                {loop $type_list $v}
+                <option value="{$v['id']}" {if $item['libraryid'] == $v['id']}selected{/if}>{$v['name']}</option>
+                {/loop}
+            </select>
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">难度等级</label>
+        <div class="col-sm-9">
+            <select name="level" class="form-control">
+                {loop $level_exam_type $k $v}
+                <option value="{$k}" {if $item['level'] == $k}selected{/if}>{$v}</option>
+                {/loop}
+            </select>
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red;">*</span>试题标题</label>
+        <div class="col-sm-9">
+            <input type="text" name="title" class="form-control" value="{$item['title']}">
+            <p class="help-block">此内容仅作为试题列表显示<span class=" tit_ty5" style="">(例:听第10段材料,回答第17至20题)</span></p>
+        </div>
+    </div>
+
+    <div class="form-group ty5">
+        <label class="col-sm-2 control-label" style="width:98px;">试题题目</label>
+        <div class="col-sm-9">
+            <textarea name="question" id="" cols="30" rows="10" style="width:100%">{$item['question']}</textarea>
+            <p class="help-block"><span class=" tit_ty5" style="">(例:听第10段材料,回答第17至20题)</span></p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">题目音频</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_audio('qaudio',$item['qaudio']);}
+        </div>
+    </div>
+
+    <!--解析-->
+    <div class="form-group ">
+        <label class="col-sm-2 control-label" style="width:98px;">答案解析</label>
+        <div class="col-sm-9">
+            {php echo tpl_ueditor('analysis',$item['analysis']);}
+        </div>
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-9 col-xs-12" style="margin-left: 98px;">
+            {php echo tpl_form_field_audio('analysis_audio',$item['analysis_audio']);}
+        </div>
+    </div>
+
+    <div class="form-group ">
+        <label class="col-sm-2 control-label" style="width:98px;">解析附加图片</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_multi_image('aimage',unserialize($item['aimage']));}
+            <span class="help-block">选填</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" onclick="return check();" />
+        </div>
+    </div>
+</form>
+{elseif $op == 'q_audio_select'}
+<div class="row clearfix">
+    <div class="col-md-12 column">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>题目</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $son $item}
+            <tr>
+                <td>{$item['id']}</td>
+                <td>{$item['question']}</td>
+                <td>
+                    <a href="{php echo $this->createWebUrl('itembank', ['op' => 'q_audio_son_post','id'=>$item['id'],'pid'=>$item['pid']])}" class="btn btn-success btn-sm" >修改</a>
+                    <a href="{php echo $this->createWebUrl('itembank', ['op' => 'q_audio_son_delete','id'=>$item['id']])}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                </td>
+            </tr>
+            {/loop}
+            </tbody>
+        </table>
+        {$page}
+    </div>
+</div>
+
+{elseif $op == 'q_audio_son_post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group ty5">
+        <label class="col-sm-2 control-label" style="width:98px;">试题题目</label>
+        <div class="col-sm-9">
+            <textarea name="question" id="" cols="30" rows="10" style="width:100%">{$item['question']}</textarea>
+        </div>
+    </div>
+
+    <div class="form-group ty5">
+        <label class="col-sm-2 control-label" style="width:98px;">题目图片</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_multi_image('qimage',unserialize($item['qimage']));}
+            <span class="help-block">可批量上传图片，选填</span>
+        </div>
+    </div>
+
+    <!--选择题 包括单选 多选-->
+    <!--选项-->
+    <div class="form-group " id="xuanxiang_son" style="display: block;">
+    <label class="col-sm-2 control-label" style="width:98px;">选项</label>
+    <div class="col-xs-12 col-sm-9">
+        <p class="form-control-static">
+            <label class="radio-inline">
+                <input type="radio" name="a_type" value="0" onclick="a_typeck_son(0)"  {if $item['a_type'] == 0}checked=""{/if}> &nbsp;文字&nbsp;&nbsp;
+            </label>
+            <label class="radio-inline">
+                <input type="radio" name="a_type" value="1" onclick="a_typeck_son(1)" {if $item['a_type'] == 1}checked=""{/if}> &nbsp;图片&nbsp;&nbsp;
+            </label>
+        </p>
+        <!--选项类型-->
+        <!--文字答案-->
+        <ul id="modeladd_son_0" class="modeladd" style="{if $item['a_type']==0}display: block;{else}display:none;{/if}">
+            <li id="options0_son_0" style="display:block;">A、&nbsp;<input type="txt" name="askoptions0[A]" value="{$item['option']['A']}" size="80" class="t_input"></li>
+            <li id="options0_son_1" style="display:block;">B、&nbsp;<input type="txt" name="askoptions0[B]" value="{$item['option']['B']}" size="80" class="t_input"></li>
+            <li id="options0_son_2" style="display:block;">C、&nbsp;<input type="txt" name="askoptions0[C]" value="{$item['option']['C']}" size="80" class="t_input"></li>
+            <li id="options0_son_3" style="display:block;">D、&nbsp;<input type="txt" name="askoptions0[D]" value="{$item['option']['D']}" size="80" class="t_input"></li>
+            <li id="options0_son_4" style="display:block;">E、&nbsp;<input type="txt" name="askoptions0[E]" value="{$item['option']['E']}" size="80" class="t_input"></li>
+            <li id="options0_son_5" style="display:block;">F、&nbsp;<input type="txt" name="askoptions0[F]" value="{$item['option']['F']}" size="80" class="t_input"></li>
+        </ul>
+        <!--图片答案-->
+        <ul id="modeladd_son_1" style="{if $item['a_type']==1}display:block{else}display:none;{/if}" class="modeladd">
+            <li id="options1_son_0" style="display:block;">
+                <span style="float:left; width:40px;">A、</span>
+                <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[A]',$item['option']['A']);}
+                        </span>
+            </li>
+            <li id="options1_son_1" style="display:block;">
+                <span style="float:left; width:40px;">B、</span>
+                <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[B]',$item['option']['B']);}
+                        </span>
+            </li>
+            <li id="options1_son_2" style="display:block;">
+                <span style="float:left; width:40px;">C、</span>
+                <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[C]',$item['option']['C']);}
+                        </span>
+            </li>
+            <li id="options1_son_3" style="display:block;">
+                <span style="float:left; width:40px;">D、</span>
+                <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[D]',$item['option']['D']);}
+                        </span>
+            </li>
+            <li id="options1_son_4" style="display:block;">
+                <span style="float:left; width:40px;">E、</span>
+                <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[E]',$item['option']['E']);}
+                        </span>
+            </li>
+            <li id="options1_son_5" style="display:block;">
+                <span style="float:left; width:40px;">F、</span>
+                <span style="float:left; width:500px;">
+                            {php echo tpl_form_field_image('askoptions1[F]',$item['option']['F']);}
+                        </span>
+            </li>
+        </ul>
+
+    </div>
+    </span>
+    </div>
+    <!--答案-->
+    <div class="form-group ty5" id="answer_son_hkg" style="display:block">
+    <label class="col-sm-2 control-label" style="width:98px;">答案</label>
+    <span>
+            <div class="col-sm-9" id="answer_son_1" style="display:block">
+                <label class="radio-inline" id="answer1_son_0">
+                    <input type="radio" value="A"  name="answer_1" {if $item['rightkey'] == 'A'}checked{/if}>&nbsp;A&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_son_1">
+                    <input type="radio" value="B"  name="answer_1" {if $item['rightkey'] == 'B'}checked{/if}>&nbsp;B&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_son_2">
+                    <input type="radio" value="C"  name="answer_1" {if $item['rightkey'] == 'C'}checked{/if}>&nbsp;C&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_son_3">
+                    <input type="radio" value="D"  name="answer_1" {if $item['rightkey'] == 'D'}checked{/if}>&nbsp;D&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_son_4">
+                    <input type="radio" value="E"  name="answer_1" {if $item['rightkey'] == 'E'}checked{/if}>&nbsp;E&nbsp;&nbsp;
+                </label>
+                <label class="radio-inline" id="answer1_son_5">
+                    <input type="radio" value="F"  name="answer_1" {if $item['rightkey'] == 'F'}checked{/if}>&nbsp;F&nbsp;&nbsp;
+                </label>
+                <span class="help-block"></span>
+            </div>
+        </span>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" onclick="return check();" />
+        </div>
+    </div>
+</form>
+<script>
+    //切换选择题选项类型
+    function a_typeck_son(idm) {
+        for(var n=0;n<3;n++){
+            if(n == idm){
+                document.getElementById("modeladd_son_"+idm).style.display= "block";
+            }else{
+                document.getElementById("modeladd_son_"+n).style.display= "none";
+            }
+        }
+    }
+</script>
+
+{else if $op == 'knowledge_cate'}
+    {if $oop == 'list'}
+    <div class="panel panel-info">
+        <div class="panel-heading">{if !empty($pname)}{$pname}{else}顶级分类{/if}</div>
+    </div>
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <td style="width:60px">ID</td>
+                    <td style="width:400px">知识点名称</td>
+                    {if $fpid == 1}<td style="width:100px">价格</td>{/if}
+                    {if $pid == 0}<td style="width:100px">类型</td>{/if}
+                    <td style="width:60px">状态</td>
+                    <td style="width:150px">操作</td>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['id']}</td>
+                        <td>{$item['name']}</td>
+                        {if $fpid == 1}<td>{if $item['price'] > 0}<span class="btn btn-warning btn-sm">￥{$item['price']}</span>{else}<span class="btn btn-success btn-sm ">免费</span>{/if}</td>{/if}
+                        {if $pid == 0}<td>{if $item['type'] == 1}刷知识点{elseif $item['type'] == 2}考前必背{/if}</td>{/if}
+                        <td>
+                            {if $item['status'] == 1}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'status', 'id' => $item['id'], 'status'=>2))}" class="btn btn-success btn-sm">显示</a>{else}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'status', 'id' => $item['id'], 'status'=>1))}" class="btn btn-warning btn-sm ">隐藏</a>{/if}
+                        </td>
+                        <td style="text-align:left;">
+
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'edit', 'id' => $item['id'], 'pid' => $item['pid']))}" class="btn btn-default btn-sm">修改</a>
+                            {if $son == 1}
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'knowledge_list', 'cate' => $item['id']))}" class="btn btn-default btn-sm">知识点列表</a>
+                            {else}
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'list', 'id' => $item['id'], 'pid' => $item['id']))}" class="btn btn-default btn-sm">子目录管理</a>
+                            {/if}
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'delete', 'id' => $item['id']))}" onclick="return confirm('确认删除吗？');return false;" title="删除" data-toggle="tooltip" data-placement="bottom" class="btn btn-default btn-sm">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+            {$pager}
+        </div>
+    </div>
+    <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'edit', 'pid'=>$id))}" class="btn btn-success"><i class="fa fa-plus"></i> 新增目录</a>
+    {elseif $oop == 'edit'}
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">父级知识点</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$pname}" class="form-control" disabled="disabled" >
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">知识点名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['name']}" class="form-control" name="name" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        {if $fid == 1}
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">价格</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['price']}" class="form-control" name="price" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        {/if}
+        {if $pid == 0}
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">类型</label>
+            <div class="col-sm-9">
+                <select name="type"  class="form-control">
+                    <option value="1" {if $item['type']==1}selected{/if}>刷知识点</option>
+                    <option value="2" {if $item['type']==2}selected{/if}>考前必背</option>
+                </select>
+            </div>
+        </div>
+        {/if}
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>禁用</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>启用</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="pid" value="{$pid}">
+                <input type="hidden" name="id" value="{$item['id']}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block"/>
+            </div>
+        </div>
+    </form>
+    {elseif $oop == 'knowledge_list'}
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="form-horizontal" role="form">
+                <input type="hidden" name="c" value="site" />
+                <input type="hidden" name="a" value="entry" />
+                <input type="hidden" name="m" value="goouc_fullexam" />
+                <input type="hidden" name="do" value="itembank" />
+                <input type="hidden" name="op" value="knowledge_cate" />
+                <input type="hidden" name="oop" value="knowledge_list" />
+                <input type="hidden" name="cate" value="{$cate}" />
+                <div class="form-group">
+                    <label class="col-xs-12 col-sm-2 col-md-2 col-lg-1 control-label">名称</label>
+                    <div class="col-xs-12 col-sm-4 col-lg-4">
+                        <input class="form-control" name="title" type="text" value="{$_GPC['title']}">
+                    </div>
+                    <label class="col-xs-12 col-sm-2 col-md-2 col-lg-1 control-label">状态</label>
+                    <div class="col-xs-12 col-sm-4 col-lg-4">
+                        <select class='form-control' name='status'>
+                            <option value=''>不限</option>
+                            <option value='1' {if $_GPC['status'] == 1}selected{/if}>上架</option>
+                            <option value='2' {if $_GPC['status'] == 2}selected{/if}>下架</option>
+                        </select>
+                    </div>
+                    <div class=" col-xs-12 col-sm-2 col-lg-2">
+                        <button class="btn btn-default"><i class="fa fa-search"></i> 搜索</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <td style="width:60px">ID</td>
+                    <td style="width:500px">知识点名称</td>
+                    <td style="width:100px">状态</td>
+                    <td style="width:150px">操作</td>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['id']}</td>
+                        <td>{$item['title']}</td>
+                        <td>
+                            {if $item['status'] == 1}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'kstatus', 'id' => $item['id'], 'status'=>2))}" class="btn btn-success btn-sm">显示</a>{else}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'kstatus', 'id' => $item['id'], 'status'=>1))}" class="btn btn-warning btn-sm ">隐藏</a>{/if}
+                        </td>
+                        <td style="text-align:left;">
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'kedit', 'id' => $item['id'], 'cate' => $cate))}" class="btn btn-default btn-sm">编辑</a>
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'kdelete', 'id' => $item['id']))}" onclick="return confirm('确认删除吗？');return false;" title="删除" data-toggle="tooltip" data-placement="bottom" class="btn btn-default btn-sm">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+            {$pager}
+        </div>
+    </div>
+    <a href="{php echo $this->createWebUrl('itembank', array('op' => 'knowledge_cate', 'oop' => 'kedit', 'cate'=>$cate))}" class="btn btn-success"><i class="fa fa-plus"></i> 新增知识点</a>
+    {elseif $oop == 'kedit'}
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">知识点名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['title']}" class="form-control" name="title" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        <div class="form-group ccc" style="">
+            <label class="col-sm-2 control-label" style="width:98px;">内容</label>
+            <div class="col-sm-9">
+                {php echo tpl_ueditor('content',$item['content']);}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>禁用</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>启用</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="pid" value="{$pid}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block"/>
+            </div>
+        </div>
+    </form>
+    {/if}
+
+<!-- {elseif $op == 'type_cate'}
+    {if $oop == 'list'}
+    <div class="container" style="margin-left: 0px;background-color:transparent;width:100%;">
+        <div class="row clearfix">
+            <div class="col-md-12 column">
+                <div class="container" style="background-color:transparent;width:100%;">
+                    <div class="row clearfix">
+                        <div class="col-md-12 column">
+                            <a href="{php echo $this->createWebUrl('itembank',array('op'=>'type_cate','oop'=>'post'))}" class="btn btn-sm btn-success" style="margin-bottom: 15px;float: right">添加类型</a>
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>分类名称</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {loop $list $item}
+                                <tr>
+                                    <td>{$item['id']}</td>
+                                    <td>{$item['name']}</td>
+                                    <td>
+                                        {if $item['status']==1}
+                                        <span style="color:green;">显示</span>
+                                        {else}
+                                        <span style="color:red;">隐藏</span>
+                                        {/if}
+                                    </td>
+                                    <td>{php echo date('Y-m-d H:i',$item['createtime'])}</td>
+                                    <td>
+                                        <a href="{php echo $this->createWebUrl('itembank', ['op' => 'type_cate','oop'=>'post','id'=>$item['id']])}" class="btn btn-success btn-sm" >修改</a>
+                                        <a href="{php echo $this->createWebUrl('itembank', ['op' => 'type_cate','oop'=>'delete','id'=>$item['id']])}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                                    </td>
+                                </tr>
+                                {/loop}
+                                </tbody>
+                            </table>
+                            {$page}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {elseif $oop == 'post'}
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">分类名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['name']}" class="form-control" name="name" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <input type="radio" value="1" name="status" {if empty($item)}checked{else} {if $item['status']==1}checked{/if}{/if}> 显示
+                <input type="radio" value="2" name="status" {if $item['status']==2}checked{/if}> 隐藏
+                <span class="help-block"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="id" value="{$item['id']}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+            </div>
+        </div>
+    </form>
+    {/if}
+ -->
+<!-- {elseif $op == 'q_year'}
+    {if $oop == 'list'}
+    <div class="panel panel-info">
+        <div class="panel-heading">年份管理</div>
+    </div>
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <td style="width:60px">ID</td>
+                    <td style="width:500px">年份</td>
+                    <td style="width:100px">状态</td>
+                    <td style="width:150px">操作</td>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['id']}</td>
+                        <td>{$item['name']}</td>
+                        <td>
+                            {if $item['status'] == 1}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'q_year', 'oop' => 'status', 'id' => $item['id'], 'status'=>2))}" class="btn btn-success btn-sm">显示</a>{else}<a href="{php echo $this->createWebUrl('itembank', array('op' => 'q_year', 'oop' => 'status', 'id' => $item['id'], 'status'=>1))}" class="btn btn-warning btn-sm ">隐藏</a>{/if}
+                        </td>
+                        <td style="text-align:left;">
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'q_year', 'oop' => 'edit', 'id' => $item['id'], 'pid' => $item['pid']))}" class="btn btn-default btn-sm">修改</a>
+                            <a href="{php echo $this->createWebUrl('itembank', array('op' => 'q_year', 'oop' => 'delete', 'id' => $item['id']))}" onclick="return confirm('确认删除吗？');return false;" title="删除" data-toggle="tooltip" data-placement="bottom" class="btn btn-default btn-sm">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+            {$pager}
+        </div>
+    </div>
+    <a href="{php echo $this->createWebUrl('itembank', array('op' => 'q_year', 'oop' => 'edit'))}" class="btn btn-success"><i class="fa fa-plus"></i> 新增目录</a>
+    {else if $oop == 'post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">年份</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['name']}" class="form-control" name="name" >
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+        <div class="col-sm-9">
+            <input type="radio" value="1" name="status" {if empty($item)}checked{else} {if $item['status']==1}checked{/if}{/if}> 显示
+            <input type="radio" value="2" name="status" {if $item['status']==2}checked{/if}> 隐藏
+            <span class="help-block"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+        </div>
+    </div>
+</form>
+ {/if} -->
+{/if}
+<script>
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+</script>
+{template "common/footer"}

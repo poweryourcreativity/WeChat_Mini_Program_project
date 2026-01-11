@@ -1,0 +1,195 @@
+{template "common/header"}
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; margin-top: -30px; margin-left: -150px; }
+    .modeladd li{
+        padding-top: 5px;
+        padding-bottom: 5px;
+        list-style: none;
+        width: 100%;
+        float: left;
+    }
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+<ul class="nav nav-tabs">
+    <li {if $op == 'list'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('student',array('op'=>'list'))}" >学生列表</a>
+    </li>
+    <li {if $op == 'post'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('student',array('op'=>'post'))}">{if empty($item['xuesheng_id'])}添加{else}编辑{/if}学生</a>
+    </li>
+    <li style="display:{if $op=='import'}block{else}none{/if};" {if $op == 'import'}class='active'{/if}>
+        <a href="{php echo $this->createWebUrl('student',array('op'=>'import'))}">导入学生</a>
+    </li>
+</ul>
+{if $op == 'list'}
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="form-horizontal" role="search">
+                <input type="hidden" name="c" value="site">
+                <input type="hidden" name="a" value="entry">
+                <input type="hidden" name="m" value="goouc_fullexam">
+                <input type="hidden" name="do" value="student">
+                <label class="col-xs-12 col-sm-2 col-md-2 col-lg-2 control-label">关键词</label>
+                <div class="col-xs-12 col-sm-8 col-lg-8">
+                    <input class="form-control" name="keywords" placeholder="姓名/手机号/学籍号" type="text" value="{$_GPC['keywords']}">
+                </div>
+                <button type="submit"  class="btn btn-default bg-green">搜索</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:100px;">姓名</th>
+                    <th style="width:60px">性别</th>
+                    <th style="width:100px">手机</th>
+                    <th style="width:100px">学籍号</th>
+                    <th style="width:150px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['xuesheng_id']}</td>
+                        <td>{$item['name']}</td>
+                        <td>{if $item['sex'] == 2}女{else}男{/if}</td>
+                        <td>{$item['phone']}</td>
+                        <td>{$item['student_name']}</td>
+                        <td>
+                            <a href="{php echo $this->createWebUrl('student',array('op'=>'post','id'=>$item['xuesheng_id']))}" class="btn btn-success btn-sm">编辑</a>
+                            <a href="{php echo $this->createWebUrl('student',array('op'=>'delete','id'=>$item['xuesheng_id']))}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {$pager}
+
+    <a href="{php echo $this->createWebUrl('student', array('op' => 'import'))}" class="btn btn-success"><i class="fa fa-download"></i> 导入学生</a>
+
+{elseif $op == 'import'}
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <a class="panel-title" >导入模板</a>
+    </div>
+        <div id="panel-element-803413" class="panel-collapse collapse in">
+            <div class="panel-body">
+                <label >
+                    <div>
+                        <img src="{MODULE_URL}images/img/stuInfo.png" alt="效果图" style="width:100%">
+                    </div>
+                </label>
+                <a href='{php echo $this->createWebUrl("student",array("op"=>"dowexample"))}' class="btn btn-success" style="float: right" >下载</a>
+            </div>
+        </div>
+
+</div>
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <a class="panel-title" >导入学生</a>
+    </div>
+    <div id="panel-element-412383" class="panel-collapse">
+        <div class="panel-body">
+            <div class="form-group">
+                <div class="form-group">
+                    <label class=" col-sm-2  control-label">导入文件</label>
+                    <div class="col-sm-9">
+                        <form id="upxls" enctype="multipart/form-data" class="form-inline" method="post" action="">
+                            <input  type="file" id="xls" name="xls" >
+                            <span class="help-block">导入数据只支持xls格式</span>
+                            <a name="submit" class="btn btn-info " onclick="upload()">确定导入</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function upload(){
+        var formdata = new FormData(document.getElementById('upxls'));
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("student",array("op"=>"uploadInfo"))}',
+            data:formdata,
+            cache: !1,
+            contentType: !1,
+            processData: !1,
+            success:function(res){
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.href = '{php echo $this->createWebUrl("student",array("op"=>"list"))}';
+                    },2000);
+                }
+            }
+        });
+    }
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+</script>
+
+{elseif $op == 'post'}
+<form action="" class="form-horizontal form" method="post" onsubmit="return formcheck()">
+    <input type="hidden" name="id" value="{$item['xuesheng_id']}">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            {if empty($item['xuesheng_id'])}添加{else}编辑{/if}学生
+        </div>
+        <div class="panel-body">
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label">姓名</label>
+                <div class="col-sm-6 col-xs-12">
+                    <div>
+                        <input type="text" class="form-control" id="name" name="name" value="{$item['name']}" />
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label">性别</label>
+                <div class="col-sm-6 col-xs-12">
+                    <div class="input-group">
+                        <input type="radio" value="2" name="sex" {if $item['sex']==2}checked{/if}>女&nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="radio" value="1" name="sex" {if $item['sex']==1}checked{/if}>男
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label">手机</label>
+                <div class="col-sm-6 col-xs-12">
+                    <div>
+                        <input type="text" class="form-control" id="phone" name="phone" value="{$item['phone']}" />
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label">学籍号</label>
+                <div class="col-sm-6 col-xs-12" >
+                    <div>
+                        <input type="text" class="form-control" id="student_name" name="student_name" value="{$item['student_name']}" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-sm-12">
+            <input type="submit" name="submit" value="提交" class="btn btn-primary col-lg-1" />
+            <input type="hidden" name="token" value="{$_W['token']}" />
+        </div>
+    </div>
+</form>
+{/if}
+{template "common/footer"}

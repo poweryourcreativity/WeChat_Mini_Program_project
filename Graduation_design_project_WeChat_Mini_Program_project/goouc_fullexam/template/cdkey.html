@@ -1,0 +1,319 @@
+<style type="text/css">
+    .checkboxlist .active{background-color:#428bca;color:#fff;}
+</style>
+{if $oop == 'list'}
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="form-horizontal" role="form">
+                <input type="hidden" name="c" value="site" />
+                <input type="hidden" name="a" value="entry" />
+                <input type="hidden" name="m" value="goouc_fullexam" />
+                <input type="hidden" name="do" value="exchange" />
+                <input type="hidden" name="op" value="cdkey" />
+                <div class="form-group">
+                    <label class="col-xs-12 col-sm-2 col-md-2 col-lg-1 control-label">名称</label>
+                    <div class="col-xs-12 col-sm-4 col-lg-4">
+                        <input class="form-control" name="title" type="text" value="{$_GPC['title']}">
+                    </div>
+                    <label class="col-xs-12 col-sm-2 col-md-2 col-lg-1 control-label">状态</label>
+                    <div class="col-xs-12 col-sm-4 col-lg-4">
+                        <select class='form-control' name='status'>
+                            <option value=''>不限</option>
+                            <option value='1' {if $_GPC['status'] == 1}selected{/if}>上架</option>
+                            <option value='2' {if $_GPC['status'] == 2}selected{/if}>下架</option>
+                        </select>
+                    </div>
+                    <div class=" col-xs-12 col-sm-2 col-lg-2">
+                        <button class="btn btn-default"><i class="fa fa-search"></i> 搜索</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:150px;">标题</th>
+                    <th style="width:100px">状态</th>
+                    <th style="width:100px">创建时间</th>
+                    <th style="width:150px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['id']}</td>
+                        <td>{$item['title']}</td>
+                        <td>{if $item['status'] == 1}<a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'statuscate', 'id' => $item['id'], 'status'=>2))}" class="btn btn-success btn-sm">显示</a>{else}<a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'statuscate', 'id' => $item['id'], 'status'=>1))}" class="btn btn-warning btn-sm ">下架</a>{/if}</td>
+                        <td>{php echo date('Y-m-d H:i',$item['createtime'])}</td>
+                        <td style="text-align:left;">
+                            <a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'editcate', 'id' => $item['id']))}" class="btn btn-default btn-sm">修改</a>
+                            <a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'lists', 'id' => $item['id']))}" class="btn btn-default btn-sm">查看激活码</a>
+                            <a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'delcate', 'id' => $item['id']))}" onclick="return confirm('确认删除吗？');return false;" title="删除" data-toggle="tooltip" data-placement="bottom" class="btn btn-default btn-sm">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {$pager}
+
+    <a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'editcate'))}" class="btn btn-success"><i class="fa fa-plus"></i> 新增激活码</a>
+
+{elseif $oop == 'editcate'}
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['title']}" class="form-control" name="title" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">关联题库</label>
+            <div class="col-sm-9 checkboxlist">
+                {loop $qpool $row}
+                <label class="btn btn-default {if !empty($item['qpool']) && in_array($row['id'],$item['qpool']) }active{/if}"><input type="checkbox" style="display: none" name="qpool[]" value="{$row['id']}" {if !empty($item['qpool']) && in_array($row['id'],$item['qpool'])} checked='true' {/if} >{$row['name']}</label>
+                {/loop}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">关联题库</label>
+            <div class="col-sm-9 checkboxlist">
+                {loop $kpool $row}
+                <label class="btn btn-default {if !empty($item['kpool']) && in_array($row['id'],$item['kpool']) }active{/if}"><input type="checkbox" style="display: none" name="kpool[]" value="{$row['id']}" {if !empty($item['kpool']) && in_array($row['id'],$item['kpool'])} checked='true' {/if} >{$row['name']}</label>
+                {/loop}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">提示语</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['msg']}" class="form-control" name="msg" >
+                <span class="help-block">提示语建议20字以内</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>下架</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>启用</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="id" value="{$item['id']}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+            </div>
+        </div>
+    </form>
+
+    <script type="text/javascript">
+        $(function(){
+            $("input:checkbox").change(function(){
+                $c = $(this).is(':checked');
+                if($c == true){
+                    $(this).parent('label').addClass('active');
+                }else{
+                    $(this).parent('label').removeClass('active');
+                }
+            })
+        })
+    </script>
+
+{elseif $oop == 'lists'}
+
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="form-horizontal" role="form">
+                <input type="hidden" name="c" value="site" />
+                <input type="hidden" name="a" value="entry" />
+                <input type="hidden" name="m" value="goouc_fullexam" />
+                <input type="hidden" name="do" value="exchange" />
+                <input type="hidden" name="op" value="cdkey" />
+                <input type="hidden" name="oop" value="lists" />
+                <input type="hidden" name="id" value="{$id}" />
+                <div class="form-group">
+                    <label class="col-xs-12 col-sm-2 col-md-2 col-lg-1 control-label"></label>
+                    <div class="col-xs-12 col-sm-4 col-lg-4">
+                        <input class="form-control" name="code" type="text" value="{$_GPC['code']}">
+                    </div>
+                    <label class="col-xs-12 col-sm-2 col-md-2 col-lg-1 control-label">状态</label>
+                    <div class="col-xs-12 col-sm-4 col-lg-4">
+                        <select class='form-control' name='status'>
+                            <option value=''>不限</option>
+                            <option value='1' {if $_GPC['status'] == 1}selected{/if}>未使用</option>
+                            <option value='2' {if $_GPC['status'] == 2}selected{/if}>已使用</option>
+                        </select>
+                    </div>
+                    <div class=" col-xs-12 col-sm-2 col-lg-2">
+                        <button class="btn btn-default"><i class="fa fa-search"></i> 搜索</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:150px;">激活码</th>
+                    <th style="width:100px">状态</th>
+                    <th style="width:100px">创建时间</th>
+                    <th style="width:150px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td>{$item['id']}</td>
+                        <td>{$item['code']}</td>
+                        <td>{if $item['status'] == 1}<span  class="btn btn-success btn-sm">未使用</span>{else}<span class="btn btn-warning btn-sm ">已使用</span>{/if}</td>
+                        <td>{php echo date('Y-m-d H:i',$item['createtime'])}</td>
+                        <td style="text-align:left;">
+                            <a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'del', 'id' => $item['id']))}" onclick="return confirm('确认删除吗？');return false;" title="删除" data-toggle="tooltip" data-placement="bottom" class="btn btn-default btn-sm">删除</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {$pager}
+
+    <a href="{php echo $this->createWebUrl('exchange', array('op' => 'cdkey', 'oop' => 'add', 'id'=>$id))}" class="btn btn-success"><i class="fa fa-plus"></i> 新增激活码</a>
+
+{elseif $oop == 'add'}
+
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">数量</label>
+            <div class="col-sm-9">
+                <input type="number" value="{$item['number']}" class="form-control" name="number" >
+                <span class="help-block">生成X张激活码</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="id" value="{$id}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+            </div>
+        </div>
+    </form>
+
+    <script type="text/javascript">
+        $(function(){
+            $("input:checkbox").change(function(){
+                $c = $(this).is(':checked');
+                if($c == true){
+                    $(this).parent('label').addClass('active');
+                }else{
+                    $(this).parent('label').removeClass('active');
+                }
+            })
+        })
+    </script>
+
+
+
+{elseif $oop == 'banji_list'}
+    <div class="container"  style="margin-left: 0;">
+        <div class="row clearfix">
+            <div class="col-md-12 column">
+                <div class="container">
+                    <div class="row clearfix">
+                        <div class="col-md-12 column">
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th>班级ID</th>
+                                    <th>班级名称</th>
+                                    <th>班级图标</th>
+                                    <th>班级描述</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {loop $list $item}
+                                <tr>
+                                    <td>{$item['banji_id']}</td>
+                                    <td>{$item['name']}</td>
+                                    <td><img src="{$item['icon']}" width="50" alt=""></td>
+                                    <td>{$item['description']}</td>
+                                    <td>
+                                        <a class="btn btn-mimi {if $item['status'] == 2}btn-danger btn-sm{else}btn-info btn-sm{/if}" href="{php echo $this->createWebUrl('setting',array('op'=>'school','oop'=>'banji_changeStatus','banji_id'=>$item['banji_id'],'status'=>$item['status']))}">{if $item['status'] == 2}关闭{elseif $item['status'] == 1}开启{/if}</a>
+                                    </td>
+                                    <td>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op' => 'school','oop'=>'banji_post','banji_id'=>$item['banji_id'],'school_id'=>$school_id])}" class="btn btn-success btn-sm" >修改</a>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op' => 'school','oop'=>'banji_delete','banji_id'=>$item['banji_id']])}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                                    </td>
+                                </tr>
+                                {/loop}
+                                </tbody>
+                            </table>
+                            {$page}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{elseif $oop == 'banji_post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">班级名称</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['name']}" class="form-control" name="name" >
+            <span class="help-block"></span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">班级图标</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_image('icon',$item['icon']);}
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">班级描述</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['description']}" class="form-control" name="description" >
+            <span class="help-block"></span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+        <div class="col-sm-9">
+            <label class="radio-inline">
+                <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>关闭</label>
+            <label class="radio-inline">
+                <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>开启</label>
+            <span class="help-block">默认开启</span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="banji_id" value="{$item['banji_id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+        </div>
+    </div>
+</form>
+{/if}
+

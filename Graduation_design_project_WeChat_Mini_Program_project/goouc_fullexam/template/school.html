@@ -1,0 +1,190 @@
+<style type="text/css">
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+{if $oop == 'list'}
+    <div class="container" style="margin-left: 0;width: 100%">
+        <div class="row clearfix">
+            <div class="col-md-12 column">
+                <div class="container" style="width: 100%">
+                    <div class="row clearfix">
+                        <div class="col-md-12 column">
+                            <a href="{php echo $this->createWebUrl('setting',array('op'=>'school','oop'=>'post'))}" class="btn btn-success btn-sm" style="margin-bottom: 15px;float: right">新增学校</a>
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th>学校ID</th>
+                                    <th>学校名称</th>
+                                    <th>学校LOGO</th>
+                                    <th>学校描述</th>
+                                    <th>官网地址</th>
+                                    <th>时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {loop $list $item}
+                                <tr>
+                                    <td>{$item['school_id']}</td>
+                                    <td>{$item['school_name']}</td>
+                                    <td><img src="{$item['school_logo']}" width="50" alt=""></td>
+                                    <td>{$item['school_info_intro']}</td>
+                                    <td><a style="color:green" target="_blank" href="{$item['host_url']}">{$item['host_url']}</a></td>
+                                    <td>{php echo date('Y-m-d H:i',$item['addtime'])}</td>
+                                    <td>
+                                        <a class="btn btn-mimi {if $item['status'] == 2}btn-danger btn-sm{else}btn-info btn-sm{/if}" href="{php echo $this->createWebUrl('setting',array('op'=>'school','oop'=>'changeStatus','id'=>$item['school_id'],'status'=>$item['status']))}">{if $item['status'] == 2}关闭{elseif $item['status'] == 1}开启{/if}</a>
+                                    </td>
+                                    <td>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op' => 'school','oop'=>'post','id'=>$item['school_id']])}" class="btn btn-success btn-sm" >修改</a>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op' => 'school','oop'=>'delete','id'=>$item['school_id']])}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op'=>'school','oop'=>'banji_list','school_id'=>$item['school_id']])}" class="btn btn-primary btn-sm">查看班级</a>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op'=>'school','oop'=>'banji_post','school_id'=>$item['school_id']])}" class="btn btn-success btn-sm">添加班级</a>
+                                    </td>
+                                </tr>
+                                {/loop}
+                                </tbody>
+                            </table>
+                            {$page}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{elseif $oop == 'post'}
+    <form action="" method="post" class="form-horizontal form">
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">学校名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['school_name']}" class="form-control" name="school_name" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">学校LOGO</label>
+            <div class="col-sm-9">
+                {php echo tpl_form_field_image('school_logo',$item['school_logo']);}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">学校描述</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['school_info_intro']}" class="form-control" name="school_info_intro" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">官网地址</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['host_url']}" class="form-control" name="host_url" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>关闭</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>开启</label>
+                <span class="help-block">默认开启</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="school_id" value="{$item['school_id']}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+            </div>
+        </div>
+    </form>
+
+{elseif $oop == 'banji_list'}
+    <div class="container"  style="margin-left: 0;">
+        <div class="row clearfix">
+            <div class="col-md-12 column">
+                <div class="container">
+                    <div class="row clearfix">
+                        <div class="col-md-12 column">
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th>班级ID</th>
+                                    <th>班级名称</th>
+                                    <th>班级图标</th>
+                                    <th>班级描述</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {loop $list $item}
+                                <tr>
+                                    <td>{$item['banji_id']}</td>
+                                    <td>{$item['name']}</td>
+                                    <td><img src="{$item['icon']}" width="50" alt=""></td>
+                                    <td>{$item['description']}</td>
+                                    <td>
+                                        <a class="btn btn-mimi {if $item['status'] == 2}btn-danger btn-sm{else}btn-info btn-sm{/if}" href="{php echo $this->createWebUrl('setting',array('op'=>'school','oop'=>'banji_changeStatus','banji_id'=>$item['banji_id'],'status'=>$item['status']))}">{if $item['status'] == 2}关闭{elseif $item['status'] == 1}开启{/if}</a>
+                                    </td>
+                                    <td>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op' => 'school','oop'=>'banji_post','banji_id'=>$item['banji_id'],'school_id'=>$school_id])}" class="btn btn-success btn-sm" >修改</a>
+                                        <a href="{php echo $this->createWebUrl('setting', ['op' => 'school','oop'=>'banji_delete','banji_id'=>$item['banji_id']])}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                                    </td>
+                                </tr>
+                                {/loop}
+                                </tbody>
+                            </table>
+                            {$page}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{elseif $oop == 'banji_post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">班级名称</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['name']}" class="form-control" name="name" >
+            <span class="help-block"></span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">班级图标</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_image('icon',$item['icon']);}
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">班级描述</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['description']}" class="form-control" name="description" >
+            <span class="help-block"></span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+        <div class="col-sm-9">
+            <label class="radio-inline">
+                <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>关闭</label>
+            <label class="radio-inline">
+                <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>开启</label>
+            <span class="help-block">默认开启</span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="banji_id" value="{$item['banji_id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+        </div>
+    </div>
+</form>
+{/if}
+

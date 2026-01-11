@@ -1,0 +1,267 @@
+{if $oop == 'list'}
+<div class="main">
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:80px;">礼品名称</th>
+                    <th style="width:100px;">市场价格</th>
+                    <th style="width:100px;">所需积分</th>
+                    <th style="width:120px;">礼品图片</th>
+                    <th style="width:150px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {loop $list $item}
+                <tr>
+                    <td>{$item['name']}</td>
+                    <td>{$item['price']} 元</td>
+                    <td>{$item['coins']} 积分</td>
+                    <td><img width="50" src = {$item['image']} /></td>
+                    <td>
+                        <a class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="bottom" href="{php echo $this->createWebUrl('setting',array('op'=>'gift','id'=>$item['id'], 'oop'=>'post'))}" title="编辑">编辑</a>
+                        <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-placement="bottom" href="{php echo $this->createWebUrl('setting',array('op'=>'gift','id'=>$item['id'], 'oop'=>'orderlist'))}" title="查看">查看</a>
+                        <a class="btn btn-danger btn-sm"  data-toggle="tooltip" data-placement="bottom" href="#" onclick="drop_confirm('您确定要删除吗?', '{php echo $this->createWebUrl('setting',array('op'=>'gift', 'id'=>$item['id'], 'oop'=>'delgift'))}');" title="删除">删除</a>
+                    </td>
+                </tr>
+                {/loop}
+                </tbody>
+                <input name="token" type="hidden" value="{$_W['token']}" />
+            </table>
+        </div>
+    </div>
+    {$pager}
+</div>
+<a class='btn btn-success' href="{php echo $this->createWebUrl('setting',array('op'=>'gift', 'oop'=>'post'))}"><i class="fa fa-plus"></i> 添加礼品</a>
+<script>
+    require(['bootstrap'],function($){
+        $('.btn').tooltip();
+    });
+</script>
+<script>
+    require(['util'], function(u){
+        $(".check_all").click(function(){
+            var checked = $(this).get(0).checked;
+            $(':checkbox').each(function(){this.checked = checked});
+        });
+
+        $(".edit_all").click(function(){
+            var name = $(this).attr('name');
+            var check = $("input:checked");
+            if(check.length<1){
+                u.message('请选择要操作的记录!','','error');
+                return false;
+            }
+
+            var id = new Array();
+            check.each(function(i){
+                id[i] = $(this).val();
+            });
+            $.post("{php echo $this->createWebUrl('member', array('op'=>'showall'))}", {idArr:id,show_name:name},function(data){
+                location.reload();
+            });
+        });
+
+        $("input[name=deleteall]").click(function(){
+
+            var check = $("input:checked");
+            if(check.length<1){
+                u.message('请选择要删除的记录!','','error');
+                return false;
+            }
+            if( confirm("确认要删除选择的记录?")){
+                var id = new Array();
+                check.each(function(i){
+                    id[i] = $(this).val();
+                });
+                $.post("{php echo $this->createWebUrl('member', array('op'=>'deleteall'))}", {idArr:id},function(data){
+                    location.reload();
+                });
+            }
+
+        });
+    });
+</script>
+<script>
+    function drop_confirm(msg, url){
+        if(confirm(msg)){
+            window.location = url;
+        }
+    }
+</script>
+
+{elseif $oop == 'post'}
+<form action="" class="form-horizontal form" method="post" onsubmit="return formcheck()">
+    <input type="hidden" name="id" value="{$item['id']}">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            {if empty($item['id'])}添加{else}编辑{/if}礼品
+        </div>
+        <div class="panel-body">
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label" style="width:98px;">礼品名称</label>
+                <div class="col-sm-6 col-xs-12">
+                    <div>
+                        <input type="text" class="form-control" id="name" name="name" value="{if $item['name']}{$item['name']}{else}&#35831;&#22635;&#20889;&#31036;&#21697;&#21517;&#31216;{/if}" />
+                    </div>
+                    <span class='help-block'></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label" style="width:98px;">市场价格</label>
+                <div class="col-sm-6 col-xs-12">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="price" name="price" value="{if $item['price']}{$item['price']}{else}&#35831;&#22635;&#20889;&#31036;&#21697;&#24066;&#22330;&#20215;&#26684;&#65288;&#22635;&#25968;&#23383;&#21363;&#21487;&#65289;{/if}" />
+                        <span class="input-group-addon">元</span>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label" style="width:98px;">所需积分</label>
+                <div class="col-sm-6 col-xs-12">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="coins" name="coins" value="{if $item['coins']}{$item['coins']}{else}&#35831;&#22635;&#20889;&#25152;&#38656;&#31215;&#20998;&#25968;&#37327;&#65288;&#22635;&#25968;&#23383;&#21363;&#21487;&#65289;{/if}"placeholder="&#x58f9;&#x950b;&#x6e90;&#x7801;&#x0020;&#x0077;&#x0077;&#x0077;&#x002e;&#x0079;&#x0066;&#x0070;&#x0068;&#x0070;&#x002e;&#x0063;&#x006e;"  />
+                        <span class="input-group-addon">积分</span>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-xs-12 col-sm-3 col-md-2 control-label" style="width:98px;">礼品图片</label>
+                <div class="col-sm-6 col-xs-12" >
+                    {php echo tpl_form_field_image("image",$item['image'], '');}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-group col-sm-2">
+        <input type="submit" name="submit" value="提交" class="btn btn-primary btn-block" />
+        <input type="hidden" name="token" value="{$_W['token']}" />
+    </div>
+</form>
+
+<script type="text/javascript">
+    function formcheck() {
+
+        if ($("#name").isEmpty()) {
+            Tip.select("name", "请填写礼品名称!", "bottom");
+            return false;
+        }
+
+        if ($("#price").isEmpty()) {
+            Tip.select("price", "请填写礼品价格!", "bottom");
+            return false;
+        }
+
+        if ($("#coins").isEmpty()) {
+            Tip.select("coins", "请填写礼品所需金币!", "bottom");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+{elseif $oop == 'orderlist'}
+<div>
+<div class="panel panel-info">
+    <div class="panel-heading">兑换列表</div>
+</div>
+<div class="panel panel-default">
+    <div class="panel-body table-responsive">
+        <table class="table table-hover">
+            <thead class="navbar-inner">
+            <tr>
+                <th style="width:80px;">用户名</th>
+                <th style="width:80px;">兑换商品</th>
+                <th style="width:80px;">商品图片</th>
+                <th style="width:80px;">兑换时间</th>
+                <th style="width: 80px;">收货人</th>
+                <th style="width:120px;">收货地址</th>
+                <th style="width:80px;">联系方式</th>
+                <th style="width:80px;">状态</th>
+                <th style="width:80px;">处理时间</th>
+                <th style="width:100px;">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $list $item}
+            <tr>
+                <td>{$item['nickname']}</td>
+                <td>{$item['name']}</td>
+                <td><img width="36" src = "{$_W['attachurl']}{$item['image']}" /></td>
+                <td>{php echo date('Y-m-d H:i',$item['createtime'])}</td>
+                <td>{$item['consignee_name']}</td>
+                <td>{$item['consignee_address']}</td>
+                <td>{$item['consignee_phone']}</td>
+                <td>
+                    {if $item['status']==1}
+                    <span class='label label-success'>已完成</span>
+                    {else}
+                    <span class='label label-danger'>待处理</span>
+                    {/if}
+                </td>
+                <td>{if $item['updatetime'] > 0}{php echo date('Y-m-d H:i',$item['updatetime'])}{/if}</td>
+                <td>
+                    {if $item['status']==0}
+                    <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-placement="bottom" href="{php echo $this->createWebUrl('setting',array('op'=>'gift','id'=>$item['id'],'oop'=>'sendgift'))}" title="发货">发货</a>
+                    {/if}
+                    <a class="btn btn-danger btn-sm" data-toggle="tooltip" data-placement="bottom" href="#" onclick="drop_confirm('您确定要删除吗?', '{php echo $this->createWebUrl('setting',array('op'=>'gift','oop'=>'deleteorder', 'id'=>$item['id']))}');" title="删除">删除</a>
+                </td>
+            </tr>
+            {/loop}
+            </tbody>
+            <input name="token" type="hidden" value="{$_W['token']}" />
+        </table>
+    </div>
+</div>
+{$pager}
+</div>
+<script>
+    require(['bootstrap'],function($){
+        $('.btn').tooltip();
+    });
+</script>
+<script>
+    require(['util'], function(u){
+        $('#myTab a').click(function(e) {
+            e.preventDefault();//阻止a链接的跳转行为
+            $(this).tab('show');//显示当前选中的链接及关联的content
+        });
+        $(".check_all").click(function() {
+            var checked = $(this).get(0).checked;
+            $(':checkbox').each(function(){this.checked = checked});
+        });
+
+        $("input[name=deleteall]").click(function() {
+            var check = $("input:checked");
+            if (check.length < 1) {
+                u.message('请选择要删除的记录!','','error');
+                return false;
+            }
+            if (confirm("确认要删除选择的记录?")) {
+                var id = new Array();
+                check.each(function(i) {
+                    id[i] = $(this).val();
+                });
+                $.post("{php echo create_url('site/entry', array('do' => 'sysset','op'=>'deleteallorder', 'm' => 'goouc_practice'))}", {idArr: id}, function(data) {
+                    if (data.errno == 0)
+                    {
+                        location.reload();
+                    } else {
+                        u.message(data.error, '', 'error');
+                    }
+                }, 'json');
+            }
+        });
+    });
+</script>
+<script>
+    function drop_confirm(msg, url) {
+        if (confirm(msg)) {
+            window.location = url;
+        }
+    }
+</script>
+{/if}

@@ -1,0 +1,44 @@
+{template "common/header"}
+<ul class="nav nav-tabs">
+    <li {if $op == 'set'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('setting',array('op'=>'set'))}" >全局设置</a>
+    </li>
+    <!-- <li {if $op == 'school' || $op == 'banji'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('setting',array('op'=>'school','oop'=>'list'))}" >学校设置</a>
+    </li> -->
+    <li {if $op == 'btn'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('setting',array('op'=>'btn','oop'=>'list'))}" >首页板块</a>
+    </li>
+    <li {if $op == 'gift'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('setting',array('op'=>'gift','oop'=>'list'))}" >积分商城</a>
+    </li>
+    <li {if $op == 'about'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('setting',array('op'=>'about','oop'=>'list'))}" >关于我们</a>
+    </li>
+    <li {if $op == 'message'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('setting',array('op'=>'message','oop'=>'list'))}" >模板消息</a>
+    </li>
+</ul>
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; margin-top: -30px; margin-left: -150px; }
+</style>
+{if $op == 'set'}
+    {php include $this->template('settings')}
+    
+{elseif $op == 'btn'}
+    {php include $this->template('btn')}
+
+<!-- {elseif $op == 'school'}
+    {php include $this->template('school')} -->
+
+{else if $op == 'gift'}
+    {php include $this->template('gift')}
+
+{else if $op == 'about'}
+    {php include $this->template('about')}
+
+{else if $op == 'message'}
+    {php include $this->template('message')}
+
+{/if}
+{template "common/footer"}

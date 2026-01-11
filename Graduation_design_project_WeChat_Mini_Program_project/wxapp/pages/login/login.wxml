@@ -1,0 +1,37 @@
+<!-- <image class="logo" src="{{shop_logo}}"></image> -->
+
+<form bindsubmit="getUserProfile">
+  <view style="height: 100rpx;"></view>
+<button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+  <image class="logo" src="{{avatarUrl}}"></image>
+</button> 
+<input type="nickname" value="{{nickname}}" 
+      class="title" name="nickname" 
+      bindinput="bindKeyInput" placeholder="请输入昵称"
+      />
+
+
+<view class="message">
+    <text>您尚未登录
+请选择头像并填写昵称</text>
+</view>
+<button bindtap="close" class="cancelBtn">暂不登录</button>
+<button  class="authBtn" form-type="submit">立即登录</button>
+<!-- <button  class="auth" bindtap="goHome2" >阅读隐私说明</button> -->
+
+
+
+<!-- <view  bindtap="CheckboxChange">
+  <view style="height: 50rpx;"></view>
+  <label class="agree-checkbox message">
+    <checkbox checked="{{isAgreed}}" />
+    <text class="agree-text" style="margin-left: 10rpx;">我已阅读并同意授权登录</text>
+  </label>
+</view>
+     -->
+ 
+
+
+
+
+</form>

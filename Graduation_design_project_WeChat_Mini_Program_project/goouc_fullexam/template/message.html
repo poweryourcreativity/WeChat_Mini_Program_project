@@ -1,0 +1,78 @@
+{if $oop == 'list'}
+<div class="main">
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:80px;">模板类型</th>
+                    <th style="width:150px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>打卡提醒</td>
+                    <td>
+                        <a class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="bottom" href="{php echo $this->createWebUrl('setting',array('op'=>'message','type'=>1, 'oop'=>'post'))}" title="编辑">编辑</a>
+                        <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-placement="bottom" href="{php echo $this->createWebUrl('setting',array('op'=>'message','type'=>1, 'oop'=>'send'))}" title="发送">发送</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{elseif $oop == 'post'}
+<form action="" class="form-horizontal form" method="post" onsubmit="return formcheck()">
+    <input type="hidden" name="type" value="{$type}">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            编辑模板信息
+        </div>
+        <div class="panel-body">
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span style="color:red;">*</span>模板ID</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" id="tplid" name="tplid" value="{$item['tplid']}" />
+                    <span class="help-block">请填写微信公众平台小程序模板ID</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">关键词1</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="keyword1" value="{$item['keyword1']}" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">关键词2</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="keyword2" value="{$item['keyword2']}" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">关键词3</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="keyword3" value="{$item['keyword3']}" />
+                </div>
+            </div>
+
+            
+        </div>
+    </div>
+    <div class="form-group col-sm-2">
+        <input type="submit" name="submit" value="提交" class="btn btn-primary btn-block" />
+        <input type="hidden" name="token" value="{$_W['token']}" />
+    </div>
+</form>
+
+<script type="text/javascript">
+    function formcheck() {
+        if ($("#tplid").isEmpty()) {
+            Tip.select("tplid", "请填写模板ID!", "bottom");
+            return false;
+        }
+        return true;
+    }
+</script>
+{/if}

@@ -1,0 +1,520 @@
+{template "common/header"}
+<ul class="nav nav-tabs">
+    <li {if $op == 'list'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('paper',array('op'=>'list'))}" >试卷列表(全真模拟)</a>
+    </li>
+    <li {if $op == 'post'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('paper',array('op'=>'post'))}" >{if empty($inputid)}添加试卷{else}修改试卷{/if}(全真模拟)</a>
+    </li>
+    {if $op == 'addtest'}
+        <li {if $op == 'addtest'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('paper',array('op'=>'addtest'))}" >{$paperinfo['title']}添加试题</a>
+        </li>
+    {/if}
+</ul>
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; transform: translate(-50%,-50%) }
+    .bg_model{
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        right: 0;
+        left: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+    }
+    .model_con{
+        position: fixed;
+        z-index: 5000;
+        width: 500px;
+        top: 40%;
+        left: 50%;
+        -webkit-transform: translate(-50%, -50%);
+        transform: translate(-50%, -50%);
+        background-color: #FFFFFF;
+        text-align: center;
+        overflow: hidden;
+        border-radius: 8px;
+    }
+    .model_con .title{
+        padding: 15px 15px 0;
+        box-sizing: border-box;
+    }
+    .model_con .title p{
+        font-size: 14px;
+        line-height: 36px;
+    }
+    .model_con .btn_goouc{
+        width: 100%;
+        height: 48px;
+        line-height: 48px;
+        font-size: 16px;
+        color:#097e1c;
+        border-top: 1px solid #e5e5e5;
+    }
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+{if $op == 'list'}
+<div class="container"  style="margin-left: 0;background-color:transparent;width:100%;">
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <div class="container" style="background-color:transparent;width:100%;">
+                <div class="row clearfix">
+                    <div class="col-md-12 column">
+                        <table class="table table-bordered">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>显示顺序</th>
+                                <th>试卷名称</th>
+                                <th>试卷总分数</th>
+                                <th>状态</th>
+                                <th>作答人数</th>
+                                <th>满分人数</th>
+                                <th>及格人数</th>
+                                <th>满分率</th>
+                                <th>及格率</th>
+                                <th>平均分</th>
+                                <th>最高分</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {loop $list $item}
+                            <tr>
+                                <td>{$item['id']}</td>
+                                <td><input type="number" value="{$item['displayorder']}" name="displayorder" min="0" onblur="changeorder(this,{$item['id']})"></td>
+                                <td>{$item['title']}</td>
+                                <td>{$item['total_franction']}</td>
+                                <td>
+                                    {if $item['status'] == 2}
+                                        <span style="color:red;">待完善</span>
+                                    {elseif $item['status'] == 1}
+                                        <span style="color:green">已完善</span>
+                                    {/if}
+                                </td>
+                                <td>{$item['dnum']}</td>
+                                <td>{$item['full_num']}</td>
+                                <td>{$item['pass_num']}</td>
+                                <td>{$item['full_lv']}</td>
+                                <td>{$item['pass_lv']}</td>
+                                <td>{$item['average']}</td>
+                                <td>{$item['max_height']}</td>
+                                <td>
+                                    <a href="{php echo $this->createWebUrl('paper',array('op'=>'delcache','paperid'=>$item['id']))}" class="btn btn-sm btn-info">清除缓存</a>
+                                    <a href="{php echo $this->createWebUrl('paper',array('op'=>'post','id'=>$item['id']))}" class="btn btn-success btn-sm" >修改</a>
+                                    <a href="{php echo $this->createWebUrl('paper',array('op'=>'delete','id'=>$item['id']))}" class="btn btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？');">删除</a>
+                                    <a href="{php echo $this->createWebUrl('paper',array('op'=>'see_question','id'=>$item['id']))}" class="btn btn-primary btn-sm">查看试题</a>
+                                </td>
+                            </tr>
+                            {/loop}
+                            </tbody>
+                        </table>
+                        {$page}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function changeorder(e,paperid) {
+        var num = e.value;
+        var paperid = paperid;
+        if(num < 0) {
+            alert('请输入正确数值');
+            return false;
+        } else {
+            $.ajax({
+                type: "post",
+                url: "{php echo $this->createWebUrl('paper',array('op'=>'changeorder'))}",
+                data: {num:num,paperid:paperid},
+                dataType: 'json',
+                success:function(res) {
+                    xhToast(res.message);
+                    setTimeout(function(){
+                        location.reload();
+                    },1000);
+                }
+            })
+        }
+    }
+
+    function cache(paperid){
+        console.log(paperid);
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("paper",array("op"=>"cach"))}',
+            data:{paperid:paperid},
+            success:function(res){
+                var res = JSON.parse(res);
+                xhToast(res.mess);
+                setTimeout(function(){
+                    location.reload();
+                },2000);
+            }
+        });
+    }
+</script>
+{elseif $op == 'post'}
+<form action="" method="post" class="form-horizontal form">
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label">试卷标题</label>
+        <div class="col-sm-9">
+            <input type="text" name="title" class="form-control" value="{$item['title']}">
+            <span class="help-block">试卷标题</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label">题型设置(<span style="color:red">不添时填0</span>)</label>
+        <div class="col-sm-10">
+            {loop $test_type $k $v}
+                <div style="display: flex;margin-bottom: 10px;">
+                    <div class=" ">
+                        <label for="num_{$k}" class="col-sm-4 control-label">{$v['name']}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;包含：</label>
+                        <div class="col-sm-6">
+                            <input type="number" name="num_{$k}" value="{php echo $item['franction'][$k]['num_'.$k];}" class="form-control" style="border-radius: 6px;" id="num_{$k}">
+                        </div>
+                        <span class="col-sm-2" style="line-height: 34px" >道</span>
+                    </div>
+                    <div class=" ">
+                        <label for="franction_{$k}" class="col-sm-2 control-label">每题：</label>
+                        <div class="col-sm-6">
+                            <input type="number" name="franction_{$k}" value="{php echo $item['franction'][$k]['franction_'.$k];}" class="form-control" style="border-radius: 6px;" id="franction_{$k}">
+<!-- <input type="text" name="franction_{$k}" id="franction_{$k}" value="{php echo $item['franction'][$k]['franction_'.$k];}" class="form-control" style="border-radius: 6px;" onfocus="this.value=''"
+      onblur= "if( ! /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/.test(this.value){alert('只能输入数字，小数点后至多保留两位');this.value='';}"> -->
+                        </div>
+                        <span class="col-sm-2" style="line-height: 34px" >分</span>
+                    </div>
+                    <div class="" style="line-height: 34px;min-width:170px" >
+                        <span >目前题库拥有<b>{$v['name']}</b>　<span style="color:red">{$v['num']}</span> 道</span>
+                    </div>
+                </div>
+               
+            {/loop}
+        </div>
+    </div>
+
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label">试卷总分</label>
+        <div class="col-sm-9">
+            <input type="number" name="total_franction" class="form-control" value="{$item['total_franction']}">
+            <span class="help-block">试卷总分必须与各题型分数之和相同</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label"></label>
+        <div class="col-sm-4">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit"  value="下一步(添加试题)" class="btn btn-primary btn-block" onclick="return check(); "/>
+        </div>
+    </div>
+
+</form>
+<script>
+    function check(){
+        var flag = true;
+        var arr = JSON.parse('{$js_arr}');
+        //循环获得每种题型的总分值
+        var total = 0;
+        for(var i in arr){
+            names = 'num_'+i;
+            franctions = 'franction_'+i;
+            total += $('#'+names).val()*$('#'+franctions).val();
+        }
+        console.log(total);
+        console.log($('input[name="total_franction"]').val());
+        if($('input[name="title"]').val() == ''){
+            xhToast('题型标题不能为空');
+            flag = false;
+        }else{
+            if($('input[name="total_franction"]').val() <= 0){
+                xhToast('请设置试卷分数');
+                flag = false;
+            }else{
+                if(total != $('input[name="total_franction"]').val()){
+                    xhToast('题型分值和与试卷总分值不相符');
+                    flag = false;
+                }
+            }
+        }
+        return flag;
+
+    }
+</script>
+{elseif $op == 'addtest'}
+<p>当前试卷：{php  foreach($arr_types as $k=>$v){ ;}{$v['name']}需<b style="color:green;">{$v['num']}道题</b>，已选择 <b style="color:red">（{$v['hasnum']}）</b>;　{php  } ;}</p>
+<div class="container"  style="margin-left: 0;background-color:transparent;width:100%;">
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="navbar-form navbar-left" role="search">
+                <input type="hidden" name="c" value="site">
+                <input type="hidden" name="a" value="entry">
+                <input type="hidden" name="m" value="goouc_fullexam">
+                <input type="hidden" name="do" value="paper">
+                <input type="hidden" name="op" value="addtest">
+                <input type="hidden" name="paperid" value="{$paperid}">
+                <div class="form-group " >试题类型：
+                    <select name="type"  class="form-control" style="width:200px">
+                        <option value="0">--全部--</option>
+                        {loop $test_type $k $v}
+                        <option value="{$k}" {if $_GPC['type'] == $k}selected{/if}>{$v}</option>
+                        {/loop}
+                    </select>
+                </div>
+                <div class="form-group " >所属题库：
+                    <select name="test_libraryid"  class="form-control" style="width:200px">
+                        <option value="0">--全部--</option>
+                        {loop $test_library $k $v}
+                        <option value="{$v['id']}" {if $v['id'] == $_GPC['test_libraryid']}selected{/if}>{$v['name']}</option>
+                        {/loop}
+                    </select>
+                </div>
+                <div class="form-group " >试题状态：
+                    <select name="status"  class="form-control" style="width:200px">
+                        <option value="0">未选择</option>
+                        <option value="1" {if $_GPC['status'] == 1}selected{/if}>已选择</option>
+
+                    </select>
+                </div>
+                <button type="submit"  class="btn btn-default bg-green">搜索</button>
+            </form>
+        </div>
+    </div>
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th style="text-align: center"><input type="checkbox" id="boxid" onclick="setAllNo()" ></th>
+                    <th>ID</th>
+                    <th>题目</th>
+                    <th>类型</th>
+                    <th>题库</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {loop $list $item}
+                <tr>
+                    <td data_type="{$item['type']}" style="text-align: center;">
+                        <input type="checkbox" value="{$item['id']}" name="test">
+                    </td>
+                    <td>{$item['id']}</td>
+                    <td>{$item['title']}</td>
+                    <td>{$test_type[$item['type']]}</td>
+                    <td>
+                        {loop $type_list $v}
+                        {if $v['id'] == $item['libraryid']}{$v['name']}{/if}
+                        {/loop}
+                    </td>
+                    <td>
+                        {if $_GPC['status'] == 1}
+                        <button  data-status="2" data-testid="{$item['id']}" class="btn btn-default bg-red" onclick="move(this); ">移出试卷</button>
+                        {else}
+                        <button onclick="move(this)" data-status="1" data-testid="{$item['id']}" class="btn btn-default bg-red">加入试卷</button>
+                        {/if}
+                    </td>
+                </tr>
+                {/loop}
+                </tbody>
+                <tfoot>
+                <tr >
+                    <th colspan="6">
+                        {if $_GPC['status'] == 1}
+                        <a class="btn btn-danger" href="javascript:void(0)" onclick="batch(2,'{$paperid}')">批量移出试卷</a>
+                        <button class="btn btn-success" onclick="surepaper()">确认试卷</button>
+                        {else}
+                        <a class="btn btn-info" href="javascript:void(0)" onclick="batch(1,'{$paperid}')">批量加入试卷</a>
+                        <a class="btn btn-primary" href="{php echo $this->createWebUrl('paper',array('op'=>'addtest','paperid'=>$paperid,'status'=>1))}">查看试卷已选试题</a>
+                        {/if}
+
+                    </th>
+                </tr>
+                </tfoot>
+            </table>
+            {$page}
+        </div>
+    </div>
+</div>
+<script>
+
+    function batch(status,paperid,url){
+        var checkbox = $('input[name="test"]');
+        var dat = [];
+        for(var i=0;i<checkbox.length;i++){
+            if($(checkbox[i]).prop('checked')){
+                dat.push($(checkbox[i]).val());
+            }
+        }
+
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("paper",array("op"=>"doaddtest"))}',
+            data:{arrayid:dat,status:status,paperid:paperid},
+            success:function(res){
+                var res = JSON.parse(res);
+                console.log(res);
+                if(res.code == 200){
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.reload();
+                    },2000);
+                }
+            }
+        });
+    }
+
+    function move(obj){
+        var status = $(obj).attr('data-status');
+        var testid = $(obj).attr('data-testid');
+        $.ajax({
+            type:'post',
+            url:"{php echo $this->createWebUrl('paper', ['op' => 'move','paperid'=>$paperid])}",
+            data:{status:status,testid:testid},
+            success:function (res) {
+                var res = JSON.parse(res);
+                xhToast(res.mess);
+                setTimeout(function(){
+                    location.reload();
+                },2000);
+            }
+        });
+    }
+
+    function surepaper(){
+        console.log('开始确认试卷 检测试卷添加的试题是否试题个数与设置相对应');
+        var paperid = "{$paperid}";
+        $.ajax({
+            type:'post',
+            url:"{php echo $this->createWebUrl('paper',array('op'=>'surepaper'))}",
+            data:{paperid:paperid},
+            success:function (res) {
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.href = "{php echo $this->createWebUrl('paper',array('op'=>'list'))}";
+                    },2000);
+                }else{
+                    xhToast1(res.mess);
+                }
+            }
+        });
+    }
+
+    function setAllNo(){
+        var box = document.getElementById("boxid");
+        var loves = document.getElementsByName("test");
+        if(box.checked == false){
+            for (var i = 0; i < loves.length; i++) {
+                loves[i].checked = false;
+            }
+        }else{
+            for (var i = 0; i < loves.length; i++) {
+                loves[i].checked = true;
+            }
+        }
+    }
+</script>
+{elseif $op == 'see_question'}
+<div class="row clearfix">
+    <div class="col-md-12 column">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>题目</th>
+                <th>答案</th>
+                <th>类型</th>
+                <th>状态</th>
+<!--                <th>知识点</th>-->
+                <th>正答率</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $q_list $item}
+            <tr>
+                <td>{$item['testid']}</td>
+                <td>{$item['title']}</td>
+                <td>{$item['rightkey']}</td>
+                <td>{$test_type[$item['test_type']]}</td>
+                <td>{if $item['display']==1}<span style="color:green;">显示</span>{else}<span style="color:red;">隐藏</span>{/if}</td>
+<!--                <td>{if empty($item['knowledge_name'])}无{else}{$item['knowledge_name']}{/if}</td>-->
+                <td>{if $item['test_type']!=5}{$item['right_lv']}{else}<a href="{php echo $this->createWebUrl('paper',array('op'=>see_son,'qid'=>$item['testid'],'paperid'=>$paperid))}">点击查看{/if}</td>
+            </tr>
+            {/loop}
+            </tbody>
+        </table>
+        {$page}
+    </div>
+</div>
+{elseif $op == 'see_son'}
+<div class="row clearfix">
+    <div class="col-md-12 column">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>题目</th>
+                <th>正答率</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $son $item}
+            <tr>
+                <td>{$item['id']}</td>
+                <td>{$item['title']}</td>
+                <td>{$item['right_lv']}</td>
+            </tr>
+            {/loop}
+            </tbody>
+        </table>
+    </div>
+</div>
+{elseif $op == 'info'}
+<div class="row clearfix">
+    <div class="col-md-12 column">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>知识点名称</th>
+                <th>正答率</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $knowledge_name $item}
+            <tr>
+                <td>{$item}</td>
+                <td></td>
+            </tr>
+            {/loop}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{/if}
+<script>
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+    function xhToast1(msg){
+        $('body').append("<div class='show_model'><div class='bg_model'></div><div class='model_con'><div class='title'><p>"+msg+"</p ></div><div class='btn_goouc' onclick='cancel()'>确定</div></div></div>");
+    }
+    function cancel(){
+        $('.show_model').remove();
+    }
+</script>
+{template "common/footer"}

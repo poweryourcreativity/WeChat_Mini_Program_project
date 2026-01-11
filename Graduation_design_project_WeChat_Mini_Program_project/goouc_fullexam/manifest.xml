@@ -1,0 +1,1018 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns="http://www.vip-zyw.com" versionCode="0.8,1.0">
+	<application setting="false">
+		<name><![CDATA[掌上题库]]></name>
+		<identifie><![CDATA[goouc_fullexam]]></identifie>
+		<version><![CDATA[1.2.2]]></version>
+		<type><![CDATA[business]]></type>
+		<ability><![CDATA[掌上题库，致力于打造全平台最专业的中小学答题小程序。]]></ability>
+		<description><![CDATA[掌上题库]]></description>
+		<author><![CDATA[VIP资源网]]></author>
+		<url><![CDATA[https://www.vip-zyw.com]]></url>
+	</application>
+
+	<platform>
+		<subscribes>
+		</subscribes>
+
+		<handles>
+		</handles>
+
+		<rule embed="false" />
+		<card embed="false" />
+		
+		<supports>
+			<item type="wxapp" />
+		
+		</supports>
+        <plugins></plugins> 
+        <plugin-main name="" />
+
+	</platform>
+
+	<bindings>
+		<menu>
+			<entry title="基础设置" do="setting" state="" direct="false"/>
+			<entry title="轮播图管理" do="images" state="" direct="false"/>
+			<entry title="公告/文章管理" do="notice" state="" direct="false"/>
+			<entry title="题库管理" do="itembank" state="" direct="false"/>
+			<entry title="试卷管理" do="paper" state="" direct="false"/>
+			<entry title="用户管理" do="user" state="" direct="false"/>
+			<entry title="学生管理" do="student" state="" direct="false"/>
+			<entry title="流量主管理" do="advert" state="" direct="false"/>
+      <entry title="反馈管理" do="feedback" state="" direct="false"/>
+      <entry title="兑换管理" do="exchange" state="" direct="false"/>
+		</menu>
+
+	</bindings>
+
+	<permissions>
+	</permissions>
+
+	<install><![CDATA[
+DROP TABLE IF EXISTS `ims_goouc_fullexam_advert`;
+CREATE TABLE `ims_goouc_fullexam_advert` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT '0',
+  `homeId` varchar(255) DEFAULT NULL COMMENT '首页广告id',
+  `secondId` varchar(255) DEFAULT NULL COMMENT '解析页广告id',
+  `createtime` int(11) DEFAULT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_banji
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_banji`;
+CREATE TABLE `ims_goouc_fullexam_banji` (
+  `banji_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(10) unsigned DEFAULT NULL,
+  `uidht` int(10) unsigned NOT NULL,
+  `school_id` int(10) unsigned NOT NULL,
+  `nianfen_id` int(10) unsigned NOT NULL,
+  `xdgl_id` int(10) unsigned NOT NULL,
+  `nid` int(10) unsigned NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `bname` varchar(50) NOT NULL,
+  `parentid` int(10) unsigned NOT NULL,
+  `displayorder` tinyint(3) unsigned NOT NULL,
+  `enabled` tinyint(1) unsigned NOT NULL,
+  `icon` varchar(100) NOT NULL,
+  `banjikouhao` varchar(100) NOT NULL,
+  `banxun` varchar(100) NOT NULL,
+  `banjimubiao` varchar(100) NOT NULL,
+  `bzrjy` varchar(200) NOT NULL,
+  `description` varchar(200) NOT NULL,
+  `styleid` int(10) unsigned NOT NULL,
+  `linkurl` varchar(500) NOT NULL,
+  `ishomepage` tinyint(1) NOT NULL,
+  `status` int(11) DEFAULT '0',
+  `icontype` tinyint(1) unsigned NOT NULL,
+  `css` varchar(500) NOT NULL,
+  PRIMARY KEY (`banji_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_banner
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_banner`;
+CREATE TABLE `ims_goouc_fullexam_banner` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `image` varchar(255) NOT NULL COMMENT '图片路径 ',
+  `type` tinyint(1) DEFAULT '1' COMMENT '图片跳转方式 1本程序跳转  2外部链接 ',
+  `link` text COMMENT '链接',
+  `status` tinyint(1) DEFAULT '2' COMMENT '图片状态 1 显示 2 不显示',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='轮播图表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_category
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_category`;
+CREATE TABLE `ims_goouc_fullexam_category` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL COMMENT '分类名称',
+  `pid` varchar(255) DEFAULT '0' COMMENT '分类父级 默认为顶级分类',
+  `order` int(5) DEFAULT '0' COMMENT '分类序号  默认为0',
+  `status` tinyint(1) DEFAULT '1' COMMENT '分类核状态 1 显示 2不显示',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='分类表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_cdkey
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_cdkey`;
+CREATE TABLE `ims_goouc_fullexam_cdkey` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL DEFAULT '0',
+  `cid` int(11) NOT NULL DEFAULT '0',
+  `code` varchar(255) DEFAULT NULL COMMENT '题库',
+  `uid` int(11) NOT NULL DEFAULT '0' COMMENT '用户id 0未领取',
+  `createtime` int(11) DEFAULT NULL COMMENT '时间',
+  `usetime` int(11) DEFAULT NULL COMMENT '时间',
+  `status` tinyint(1) DEFAULT '1' COMMENT '状态 1未使用 2已使用',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_cid` (`cid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='兑换码';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_cdkey_cate
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_cdkey_cate`;
+CREATE TABLE `ims_goouc_fullexam_cdkey_cate` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL DEFAULT '0',
+  `title` varchar(255) NOT NULL,
+  `createtime` int(11) DEFAULT NULL COMMENT '时间',
+  `qpool` varchar(2000) DEFAULT NULL COMMENT '题库',
+  `kpool` varchar(2000) DEFAULT NULL COMMENT '知识库',
+  `status` tinyint(1) DEFAULT '1' COMMENT '状态 1启用 2禁用',
+  `is_delete` tinyint(1) DEFAULT '1' COMMENT '状态 1正常 2删除',
+  `msg` varchar(255) DEFAULT NULL COMMENT '提示信息',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='兑换码';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_exercise
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_exercise`;
+CREATE TABLE `ims_goouc_fullexam_exercise` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT '0',
+  `uid` int(11) NOT NULL,
+  `testid` int(11) NOT NULL,
+  `test_type` int(11) DEFAULT NULL,
+  `uanswer` varchar(255) DEFAULT NULL,
+  `istatus` tinyint(2) DEFAULT '1',
+  `createtime` int(11) DEFAULT NULL COMMENT '创建时间',
+  `isright` tinyint(1) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=11818 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='记录练习做的每道题';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_feedback
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_feedback`;
+CREATE TABLE `ims_goouc_fullexam_feedback` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT '0',
+  `uid` int(11) NOT NULL,
+  `testid` int(11) DEFAULT NULL,
+  `relation` varchar(255) DEFAULT NULL,
+  `content` text,
+  `istatus` tinyint(2) DEFAULT '1',
+  `createtime` int(11) DEFAULT NULL COMMENT '时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='反馈表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_gift
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_gift`;
+CREATE TABLE `ims_goouc_fullexam_gift` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '礼品id',
+  `weid` int(11) unsigned NOT NULL DEFAULT '0',
+  `name` varchar(100) NOT NULL COMMENT '礼品名称',
+  `price` int(11) NOT NULL DEFAULT '100' COMMENT '礼品市场价格',
+  `coins` int(11) NOT NULL DEFAULT '500' COMMENT '礼品所需金币',
+  `image` varchar(255) NOT NULL COMMENT '礼品图片',
+  `about` text NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_index_btn
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_index_btn`;
+CREATE TABLE `ims_goouc_fullexam_index_btn` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL DEFAULT '0',
+  `doid` int(11) NOT NULL DEFAULT '0',
+  `title` varchar(255) NOT NULL,
+  `icon` varchar(255) DEFAULT NULL COMMENT '图片路径 ',
+  `status` tinyint(1) DEFAULT '1' COMMENT '图片状态 1 显示 2 不显示',
+  `sort` int(11) DEFAULT '0' COMMENT '排序',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='菜单按钮表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_knowledge
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_knowledge`;
+CREATE TABLE `ims_goouc_fullexam_knowledge` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `one` int(11) DEFAULT '0' COMMENT '分类1',
+  `two` int(11) DEFAULT '0' COMMENT '分类2',
+  `three` int(11) DEFAULT '0' COMMENT '分类3',
+  `title` varchar(255) NOT NULL,
+  `content` text NOT NULL COMMENT '公告内容 ',
+  `status` tinyint(1) DEFAULT '2' COMMENT '状态 1显示 2不显示',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='知识点';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_knowledge_cate
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_knowledge_cate`;
+CREATE TABLE `ims_goouc_fullexam_knowledge_cate` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL COMMENT '知识点名称',
+  `pid` int(11) DEFAULT '0' COMMENT '默认0为顶级分类',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `create_time` int(11) NOT NULL COMMENT '创建时间',
+  `status` tinyint(1) DEFAULT '1' COMMENT '显示隐藏',
+  `price` decimal(10,2) DEFAULT '0.00',
+  `type` int(11) DEFAULT '1' COMMENT '分类 1刷知识点 2考前必备',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='知识点分类表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_notice
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_notice`;
+CREATE TABLE `ims_goouc_fullexam_notice` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `type` tinyint(1) NOT NULL COMMENT '公告类型',
+  `title` varchar(255) NOT NULL COMMENT '公告标题',
+  `content` text NOT NULL COMMENT '公告内容 ',
+  `image` varchar(255) DEFAULT NULL COMMENT '活动公告的图片',
+  `readnum` int(11) DEFAULT '0' COMMENT '阅读量',
+  `status` tinyint(1) DEFAULT '2' COMMENT '公告状态 1 显示 2 不显示',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `video_audio_id` varchar(255) DEFAULT NULL COMMENT '音/视频ID',
+  `pcate` int(11) DEFAULT NULL COMMENT '文章所属分类',
+  `ccate` int(11) DEFAULT NULL COMMENT '文章所属子分类',
+  `article_type` tinyint(1) DEFAULT NULL COMMENT '文章的类型1文章2视频',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_type` (`type`)
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='公告表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_order
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_order`;
+CREATE TABLE `ims_goouc_fullexam_order` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `type` int(11) NOT NULL COMMENT '购买类型 1购买考试 2VIP购买 ',
+  `out_trade_no` varchar(255) NOT NULL,
+  `userid` int(11) NOT NULL,
+  `openid` varchar(255) DEFAULT NULL COMMENT '购买者的openid',
+  `order_status` tinyint(1) NOT NULL COMMENT '订单状态 0未支付1已支付',
+  `all_money` decimal(10,2) NOT NULL DEFAULT '0.00' COMMENT '总金额',
+  `true_money` decimal(10,2) NOT NULL COMMENT '实付款',
+  `createtime` int(11) NOT NULL,
+  `paytime` int(11) DEFAULT NULL,
+  `msg` varchar(255) DEFAULT NULL,
+  `dataid` int(11) DEFAULT NULL,
+  `transaction_sn` varchar(255) DEFAULT NULL COMMENT '第三方流水号',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '订单删除标识',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_out_trade_no` (`out_trade_no`),
+  KEY `idx_transaction_sn` (`transaction_sn`),
+  KEY `idx_dataid` (`dataid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_paper
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_paper`;
+CREATE TABLE `ims_goouc_fullexam_paper` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL COMMENT '试卷标题',
+  `type` tinyint(1) DEFAULT '1' COMMENT '试卷类型',
+  `franction` text NOT NULL COMMENT '每个题型有多少  每个题多少分',
+  `total_franction` int(4) DEFAULT '0' COMMENT '试卷总分值',
+  `status` int(1) DEFAULT '2' COMMENT '试卷状态 默认为2 待完善试卷 1 已完善试卷',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `dnum` int(11) DEFAULT '0' COMMENT '做题人数',
+  `displayorder` int(10) DEFAULT '0' COMMENT '显示顺序',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_type` (`type`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='试卷表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_paper_test
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_paper_test`;
+CREATE TABLE `ims_goouc_fullexam_paper_test` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `paperid` varchar(255) NOT NULL COMMENT '试卷标题',
+  `testid` int(11) NOT NULL COMMENT '试题ID',
+  `test_type` int(11) NOT NULL COMMENT '题型类型',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_paperid` (`paperid`)
+) ENGINE=InnoDB AUTO_INCREMENT=108 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='试卷试题表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_phonecode
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_phonecode`;
+CREATE TABLE `ims_goouc_fullexam_phonecode` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `phone` varchar(11) NOT NULL,
+  `code` int(11) NOT NULL COMMENT '手机验证码',
+  `createtime` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_phone` (`phone`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='手机发送验证码';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_q_year
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_q_year`;
+CREATE TABLE `ims_goouc_fullexam_q_year` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL COMMENT '年份名称',
+  `status` tinyint(1) DEFAULT '1' COMMENT '状态 1 显示 2不显示',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='试题年份表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_school
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_school`;
+CREATE TABLE `ims_goouc_fullexam_school` (
+  `school_id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT NULL,
+  `school_name` varchar(200) DEFAULT NULL,
+  `school_logo` varchar(200) DEFAULT NULL,
+  `school_info_intro` text COMMENT '学校描述',
+  `addtime` int(11) DEFAULT NULL,
+  `mu_str` varchar(30) DEFAULT NULL,
+  `status` tinyint(1) DEFAULT '1',
+  `line_status` tinyint(1) DEFAULT '1',
+  `cookbook_status` tinyint(1) DEFAULT '1',
+  `class_notice_status` tinyint(1) DEFAULT '1' COMMENT '班级公告是否需要审核；1=》不需要；2=》需要',
+  `school_type` tinyint(1) DEFAULT '0',
+  `host_url` text COMMENT '官网地址',
+  `on_school` tinyint(1) unsigned DEFAULT '0' COMMENT '在校天数',
+  `begin_day` tinyint(1) unsigned DEFAULT '0' COMMENT '开始上课周数',
+  `am_much` tinyint(1) unsigned DEFAULT '0' COMMENT '上午课数',
+  `pm_much` tinyint(1) unsigned DEFAULT '0' COMMENT '下午课数',
+  `ye_much` tinyint(1) unsigned DEFAULT '0' COMMENT '晚上课数',
+  `line_type` text COMMENT '班级圈类别',
+  `appointment` text COMMENT '预约类别',
+  `parents` tinyint(1) DEFAULT '3' COMMENT '学生可绑定家长数',
+  `add_time` int(11) unsigned DEFAULT '0',
+  PRIMARY KEY (`school_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_setting
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_setting`;
+CREATE TABLE `ims_goouc_fullexam_setting` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `mchid` varchar(50) DEFAULT NULL COMMENT '微信支付商户ID',
+  `pay_secret` varchar(50) DEFAULT NULL COMMENT '支付密匙',
+  `signcertpath` varchar(255) DEFAULT NULL COMMENT '商户CERT证书路径',
+  `signkeypath` varchar(255) DEFAULT NULL COMMENT '商户KEY证书路径',
+  `AccessKeyId` varchar(255) DEFAULT NULL COMMENT '阿里云账号',
+  `AccessKeySecret` varchar(255) DEFAULT NULL COMMENT '阿里云秘钥',
+  `SignName` varchar(255) DEFAULT NULL COMMENT '阿里云短信签名',
+  `TemplateCode` varchar(255) DEFAULT NULL COMMENT '阿里云验证码模板id',
+  `RegionId` varchar(255) DEFAULT NULL COMMENT '阿里云视频点播区域名',
+  `banner_height` int(11) DEFAULT '232' COMMENT '轮播图高',
+  `shareupper` int(11) DEFAULT '0' COMMENT '每日分享获得积分上限',
+  `share_title` varchar(255) DEFAULT NULL COMMENT '分享标题',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `is_display` tinyint(1) DEFAULT '1' COMMENT '公告是否显示',
+  `display_num` int(11) DEFAULT '5' COMMENT '公告显示条数',
+  `use_integral_num` int(10) DEFAULT NULL COMMENT '高频题消耗积分个数',
+  `franction` text COMMENT '每个题型有多少每题多少分',
+  `paper_time` int(11) DEFAULT NULL COMMENT '考试时长单位(分)',
+  `reward_integral` int(11) DEFAULT NULL COMMENT '答对一题奖励积分数量',
+  `medal` text COMMENT '勋章设置',
+  `share_integral` int(11) DEFAULT NULL COMMENT '每次分享可得积分',
+  `sms_accessKeyId` varchar(255) DEFAULT NULL COMMENT '短信accesskeyid',
+  `sms_accessKeySecret` varchar(255) DEFAULT NULL COMMENT '短信accesskeysecret',
+  `about` text COMMENT '关于我们',
+  `wechat_number` varchar(255) DEFAULT NULL COMMENT '商家微信号',
+  `standard` int(11) DEFAULT '5' COMMENT '每日答题达标数量',
+  `pass` varchar(255) DEFAULT NULL,
+  `good` varchar(255) DEFAULT NULL,
+  `excellent` varchar(255) DEFAULT NULL,
+  `randoms` varchar(255) DEFAULT NULL,
+  `randoms_icon` varchar(255) DEFAULT NULL,
+  `randoms_rule` varchar(255) DEFAULT NULL,
+  `notdone` varchar(255) DEFAULT NULL,
+  `notdone_icon` varchar(255) DEFAULT NULL,
+  `notdone_rule` varchar(255) DEFAULT NULL,
+  `qhig` varchar(255) DEFAULT NULL,
+  `qhig_icon` varchar(255) DEFAULT NULL,
+  `qhig_rule` varchar(255) DEFAULT NULL,
+  `qint` varchar(255) DEFAULT NULL,
+  `qint_icon` varchar(255) DEFAULT NULL,
+  `qint_rule` varchar(255) DEFAULT NULL,
+  `qhot` varchar(255) DEFAULT NULL,
+  `qhot_icon` varchar(255) DEFAULT NULL,
+  `qhot_rule` varchar(255) DEFAULT NULL,
+  `qdiff` varchar(255) DEFAULT NULL,
+  `qdiff_icon` varchar(255) DEFAULT NULL,
+  `qdiff_rule` varchar(255) DEFAULT NULL,
+  `countdown` varchar(255) DEFAULT NULL COMMENT '事件名称',
+  `countdowntime` datetime DEFAULT NULL COMMENT '时间点',
+  `time_display` tinyint(1) DEFAULT '1' COMMENT '倒计时显示',
+  `pay_open` tinyint(1) DEFAULT '0' COMMENT '支付开启 1开启',
+  `student_open` tinyint(1) DEFAULT '1' COMMENT '学生开启 1开启',
+  `freepoolnum` int(11) DEFAULT '0' COMMENT '题库体验题数',
+  `freeknowledgenum` int(11) DEFAULT '0' COMMENT '知识点体验章数',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='基础设置表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_share_record
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_share_record`;
+CREATE TABLE `ims_goouc_fullexam_share_record` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT '0',
+  `uid` int(11) NOT NULL,
+  `num` int(11) DEFAULT NULL,
+  `istatus` tinyint(2) DEFAULT '1',
+  `day` date DEFAULT NULL COMMENT '记录哪一天',
+  `createtime` int(11) DEFAULT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_test
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_test`;
+CREATE TABLE `ims_goouc_fullexam_test` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `type` tinyint(1) NOT NULL COMMENT '试题类型',
+  `title` varchar(255) NOT NULL COMMENT '试题题目 仅在列表显示 试卷内不显示',
+  `libraryid` int(11) DEFAULT '0' COMMENT '题库id',
+  `question` text NOT NULL COMMENT '题目',
+  `qimage` text COMMENT '试题图片',
+  `qaudio` text COMMENT '问题音频',
+  `a_type` tinyint(1) DEFAULT '0' COMMENT '选项类型',
+  `option` text COMMENT '选项',
+  `rightkey` text NOT NULL COMMENT '正确答案',
+  `analysis` text NOT NULL COMMENT '答案解析',
+  `aimage` text COMMENT '解析图片',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `anum` int(11) DEFAULT '0' COMMENT '本题答题次数 仅考试',
+  `rnum` int(11) DEFAULT '0' COMMENT '正确回答次数 仅考试',
+  `level` tinyint(1) DEFAULT '1' COMMENT '难度等级',
+  `qvideo` text COMMENT '问题视频',
+  `analysis_audio` text COMMENT '音频解析',
+  `knowledge` text COMMENT '所属知识点类别',
+  `type_classification` text COMMENT '类型分类',
+  `q_year` text COMMENT '年份',
+  `pid` int(11) DEFAULT '0' COMMENT '问题父id',
+  `son_status` int(1) DEFAULT NULL COMMENT '语音题是否加了小题',
+  `display` tinyint(1) DEFAULT '1' COMMENT '1-显示2-不显示',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_type` (`type`)
+) ENGINE=InnoDB AUTO_INCREMENT=13732 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='试题表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_test_type
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_test_type`;
+CREATE TABLE `ims_goouc_fullexam_test_type` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL COMMENT '试题库名称',
+  `status` tinyint(1) DEFAULT '1' COMMENT '题库状态',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `price` decimal(10,2) DEFAULT '0.00',
+  `is_student` tinyint(1) DEFAULT '0' COMMENT '学员专享 1是',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='试题库表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_type_cate
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_type_cate`;
+CREATE TABLE `ims_goouc_fullexam_type_cate` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL COMMENT '分类名称',
+  `status` tinyint(1) DEFAULT '1' COMMENT '状态 1 显示 2不显示',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='类型分类表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user`;
+CREATE TABLE `ims_goouc_fullexam_user` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `openid` varchar(255) NOT NULL COMMENT '用户标识',
+  `unionid` varchar(255) DEFAULT NULL,
+  `nickname` varchar(255) CHARACTER SET utf8mb4 DEFAULT NULL COMMENT '用户昵称 可保存特殊符号',
+  `headimg` varchar(255) DEFAULT NULL COMMENT '用户头像',
+  `name` varchar(50) DEFAULT NULL COMMENT '用户姓名',
+  `phone` varchar(11) DEFAULT NULL COMMENT '手机号',
+  `gradeid` int(11) DEFAULT NULL COMMENT '个人信息完善页面 选择年级ID',
+  `classid` int(11) DEFAULT NULL COMMENT '班级考试 参加班级的ID',
+  `groupid` int(11) DEFAULT NULL COMMENT '固定人群组考试 群组ID',
+  `nativeplace` varchar(255) DEFAULT NULL COMMENT '籍贯',
+  `province` varchar(255) DEFAULT NULL COMMENT '省',
+  `city` varchar(255) DEFAULT NULL COMMENT '市',
+  `county` varchar(255) DEFAULT NULL COMMENT '县',
+  `ismember` tinyint(1) DEFAULT '2' COMMENT '是否是会员  1 是会员 2不是',
+  `password` varchar(255) DEFAULT NULL COMMENT '用户登录密码',
+  `member_endtime` varchar(255) DEFAULT NULL COMMENT '会员到期时间 ',
+  `status` tinyint(1) DEFAULT '1' COMMENT '是否拉黑 ',
+  `last_login_time` int(11) NOT NULL COMMENT '最近一次登录时间',
+  `integral` int(11) DEFAULT '0' COMMENT '用户积分数',
+  `balance` decimal(8,2) DEFAULT '0.00' COMMENT '用户余额',
+  `qrcode` varchar(255) DEFAULT NULL COMMENT '用户二维码路径',
+  `pid` int(11) DEFAULT '0' COMMENT '用户自己注册 为0  扫描其他人二维码 为二维码人的ID',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `id_card` varchar(255) DEFAULT NULL COMMENT '身份证号',
+  `student_id` varchar(200) DEFAULT NULL COMMENT '学号',
+  `school` varchar(255) DEFAULT NULL COMMENT '学校',
+  `level` int(11) DEFAULT '0' COMMENT '用户等级',
+  `grade` varchar(255) DEFAULT NULL COMMENT '年级',
+  `count_day` int(11) DEFAULT '0' COMMENT '累计天数',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_openid` (`openid`),
+  KEY `idx_unionid` (`unionid`)
+) ENGINE=InnoDB AUTO_INCREMENT=92 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户信息表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_collection_praction
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_collection_praction`;
+CREATE TABLE `ims_goouc_fullexam_user_collection_praction` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `testid` int(11) NOT NULL COMMENT '试题ID',
+  `test_type` tinyint(1) NOT NULL COMMENT '试题类型',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `iscollect` int(11) DEFAULT '2',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_uid` (`uid`),
+  KEY `idx_testid` (`testid`),
+  KEY `idx_test_type` (`test_type`)
+) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='收藏';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_doexam
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_doexam`;
+CREATE TABLE `ims_goouc_fullexam_user_doexam` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `examid` int(11) NOT NULL COMMENT '已发布的试卷  考试 或练习的ID',
+  `franction` int(11) DEFAULT '0' COMMENT '得分情况',
+  `usetime` varchar(20) DEFAULT '0' COMMENT '考试用时',
+  `level` varchar(255) DEFAULT NULL,
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '交卷时间',
+  `recordid` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_uid` (`uid`),
+  KEY `idx_examid` (`examid`)
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户参加全真考试表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_doother_exam
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_doother_exam`;
+CREATE TABLE `ims_goouc_fullexam_user_doother_exam` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `recordid` int(11) NOT NULL COMMENT '区分是哪一次考试',
+  `franction` int(11) DEFAULT '0' COMMENT '得分情况',
+  `usetime` varchar(20) DEFAULT '0' COMMENT '考试用时',
+  `level` varchar(255) DEFAULT NULL,
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '交卷时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_uid` (`uid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户参加其他考试表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_doother_exam_answer
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_doother_exam_answer`;
+CREATE TABLE `ims_goouc_fullexam_user_doother_exam_answer` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `recordid` int(11) NOT NULL COMMENT '区分是哪一次考试',
+  `testid` int(11) NOT NULL COMMENT '试题id',
+  `test_type` tinyint(1) NOT NULL COMMENT '试题类型',
+  `uanswer` text COMMENT '用户答案',
+  `franction` int(11) DEFAULT '0' COMMENT '得分情况',
+  `isright` tinyint(1) NOT NULL COMMENT '是否正确',
+  `ischeck` tinyint(1) DEFAULT '1' COMMENT '是否批改 默认为已批该',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `type` int(1) DEFAULT NULL COMMENT '类型2-优先未做3-智能考试',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户其他考试答题记录表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_exam_answer
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_exam_answer`;
+CREATE TABLE `ims_goouc_fullexam_user_exam_answer` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `examid` int(11) NOT NULL COMMENT '已发布的试卷  考试 或练习的ID',
+  `testid` int(11) NOT NULL COMMENT '试题id',
+  `test_type` tinyint(1) NOT NULL COMMENT '试题类型',
+  `uanswer` text COMMENT '用户答案',
+  `franction` int(11) DEFAULT '0' COMMENT '得分情况',
+  `isright` tinyint(1) NOT NULL COMMENT '是否正确',
+  `ischeck` tinyint(1) DEFAULT '1' COMMENT '是否批改 默认为已批该',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `recordid` int(11) DEFAULT NULL COMMENT '考试记录id',
+  `type` int(1) DEFAULT NULL COMMENT '类型只有1-全真',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1201 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户参加全真考试表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_formid
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_formid`;
+CREATE TABLE `ims_goouc_fullexam_user_formid` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `formid` varchar(255) NOT NULL,
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_uid` (`uid`)
+) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='formid表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_gift
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_gift`;
+CREATE TABLE `ims_goouc_fullexam_user_gift` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL,
+  `giftid` int(11) NOT NULL,
+  `createtime` int(11) NOT NULL,
+  `status` tinyint(2) DEFAULT '0',
+  `updatetime` int(11) DEFAULT NULL,
+  `consignee_name` varchar(255) DEFAULT NULL COMMENT '收货人姓名',
+  `consignee_phone` varchar(255) DEFAULT NULL COMMENT '收货人电话',
+  `consignee_address` varchar(255) DEFAULT NULL COMMENT '收货人地址',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_uid` (`uid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_knowledge_cate
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_knowledge_cate`;
+CREATE TABLE `ims_goouc_fullexam_user_knowledge_cate` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL DEFAULT '0' COMMENT '用户id',
+  `cate` int(11) DEFAULT '0' COMMENT '知识点id',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户知识点库';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_member
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_member`;
+CREATE TABLE `ims_goouc_fullexam_user_member` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `status` tinyint(1) DEFAULT '2' COMMENT '是否开启购买会员',
+  `scale` decimal(8,2) DEFAULT '1.00' COMMENT '折扣比例',
+  `info` text COMMENT '详细信息',
+  `price` decimal(8,2) DEFAULT '0.00' COMMENT 'VIP单月价格',
+  `istui` int(11) DEFAULT '0' COMMENT '推荐购买的',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='会员设置表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_pool
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_pool`;
+CREATE TABLE `ims_goouc_fullexam_user_pool` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL DEFAULT '0' COMMENT '用户id',
+  `poolid` int(11) DEFAULT '0' COMMENT '题库id',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '是否删除的标识',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户题库';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_qhigh
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_qhigh`;
+CREATE TABLE `ims_goouc_fullexam_user_qhigh` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `question_id` int(11) NOT NULL COMMENT '试题ID',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `create_time` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='记录高频上次退出的题id';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_qintensive
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_qintensive`;
+CREATE TABLE `ims_goouc_fullexam_user_qintensive` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `question_id` int(11) NOT NULL COMMENT '试题ID',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `create_time` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='记录精编上次退出的题id';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_qtype
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_qtype`;
+CREATE TABLE `ims_goouc_fullexam_user_qtype` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT '0',
+  `uid` int(11) NOT NULL,
+  `type_id` int(11) NOT NULL,
+  `last_id` int(11) DEFAULT NULL,
+  `istatus` tinyint(2) DEFAULT '1',
+  `createtime` int(11) DEFAULT NULL COMMENT '时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='记录题型退出时题下标';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_read
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_read`;
+CREATE TABLE `ims_goouc_fullexam_user_read` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `noticeid` int(11) NOT NULL COMMENT '公告 活动 文章 ID',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='用户阅读公告 文章 活动表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_special
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_special`;
+CREATE TABLE `ims_goouc_fullexam_user_special` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `weid` int(11) DEFAULT '0',
+  `uid` int(11) NOT NULL,
+  `special_id` int(11) NOT NULL,
+  `last_id` int(11) DEFAULT NULL,
+  `istatus` tinyint(2) DEFAULT '1',
+  `createtime` int(11) DEFAULT NULL COMMENT '时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='记录知识点退出时题下标';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_spequence
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_spequence`;
+CREATE TABLE `ims_goouc_fullexam_user_spequence` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `question_id` int(11) NOT NULL COMMENT '下标ID',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `create_time` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='记录顺序上次退出的下标id';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_user_wrong_praction
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_user_wrong_praction`;
+CREATE TABLE `ims_goouc_fullexam_user_wrong_praction` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL COMMENT '用户ID',
+  `testid` int(11) NOT NULL COMMENT '试题ID',
+  `test_type` tinyint(1) NOT NULL COMMENT '试题类型',
+  `uanswer` text COMMENT '用户答案',
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  `iscollect` int(11) DEFAULT '2',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`),
+  KEY `idx_uid` (`uid`),
+  KEY `idx_testid` (`testid`),
+  KEY `idx_test_type` (`test_type`)
+) ENGINE=InnoDB AUTO_INCREMENT=6390 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='错题集,错题收藏';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_wxtpl
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_wxtpl`;
+CREATE TABLE `ims_goouc_fullexam_wxtpl` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(11) NOT NULL,
+  `type` int(11) NOT NULL,
+  `tplid` varchar(255) NOT NULL,
+  `keyword1` varchar(255) DEFAULT NULL,
+  `keyword2` varchar(255) DEFAULT NULL,
+  `keyword3` varchar(255) DEFAULT NULL,
+  `istatus` tinyint(1) DEFAULT '1' COMMENT '删除状态',
+  `createtime` int(11) NOT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_weid` (`weid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='模板消息表';
+
+-- ----------------------------
+-- Table structure for ims_goouc_fullexam_xuesheng
+-- ----------------------------
+DROP TABLE IF EXISTS `ims_goouc_fullexam_xuesheng`;
+CREATE TABLE `ims_goouc_fullexam_xuesheng` (
+  `xuesheng_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `weid` int(10) unsigned NOT NULL,
+  `uidht` int(10) unsigned NOT NULL,
+  `school_id` int(10) unsigned NOT NULL,
+  `nianfen_id` int(10) unsigned NOT NULL,
+  `banji_id` int(10) unsigned NOT NULL,
+  `banjixs_id` int(10) unsigned NOT NULL,
+  `xiaozu_id` int(10) unsigned NOT NULL,
+  `xiaozuxs_id` int(10) unsigned NOT NULL,
+  `sflx` int(10) unsigned NOT NULL,
+  `bjcsjf` float(13,2) NOT NULL DEFAULT '0.00',
+  `bjzf` float(13,2) NOT NULL DEFAULT '0.00',
+  `displayorder` tinyint(3) unsigned NOT NULL,
+  `student_name` char(20) DEFAULT NULL,
+  `pic` text NOT NULL,
+  `sex` text NOT NULL,
+  `jiguan` text NOT NULL,
+  `minzu` text NOT NULL,
+  `sfzhm` text NOT NULL,
+  `gxuehao` char(25) DEFAULT NULL,
+  `xxuehao` char(25) DEFAULT NULL,
+  `zxxuehao` char(25) DEFAULT NULL,
+  `student_img` char(60) DEFAULT NULL,
+  `parent_name` char(20) DEFAULT NULL,
+  `parent_phone` char(20) DEFAULT NULL,
+  `qq` varchar(255) NOT NULL,
+  `phone` varchar(255) NOT NULL,
+  `yzm` varchar(225) NOT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `updatetime` int(11) NOT NULL,
+  `beizhu` text NOT NULL,
+  `addtime` int(11) NOT NULL,
+  `uid` int(11) unsigned DEFAULT '0',
+  `uid1` int(11) unsigned DEFAULT '0',
+  `uid2` int(11) unsigned DEFAULT '0',
+  `uid3` int(11) unsigned DEFAULT '0',
+  `uid4` int(11) unsigned DEFAULT '0',
+  `uid5` int(11) unsigned DEFAULT '0',
+  `uid6` int(11) unsigned DEFAULT '0',
+  `uid7` int(11) unsigned DEFAULT '0',
+  `uid8` int(11) unsigned DEFAULT '0',
+  `openid` varchar(255) NOT NULL,
+  `openid1` varchar(255) NOT NULL,
+  `openid2` varchar(255) NOT NULL,
+  `openid3` varchar(255) NOT NULL,
+  `openid4` varchar(255) NOT NULL,
+  `openid5` varchar(255) NOT NULL,
+  `openid6` varchar(255) NOT NULL,
+  `openid7` varchar(255) NOT NULL,
+  `openid8` varchar(255) NOT NULL,
+  `sflx1` int(10) unsigned NOT NULL,
+  `sflx2` int(10) unsigned NOT NULL,
+  `sflx3` int(10) unsigned NOT NULL,
+  `sflx4` int(10) unsigned NOT NULL,
+  `sflx5` int(10) unsigned NOT NULL,
+  `sflx6` int(10) unsigned NOT NULL,
+  `sflx7` int(10) unsigned NOT NULL,
+  `sflx8` int(10) unsigned NOT NULL,
+  `nid` int(10) unsigned NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `parentid` int(10) unsigned NOT NULL,
+  `enabled` tinyint(1) unsigned NOT NULL,
+  `icon` varchar(100) NOT NULL,
+  `description` varchar(100) NOT NULL,
+  `styleid` int(10) unsigned NOT NULL,
+  `linkurl` varchar(500) NOT NULL,
+  `ishomepage` tinyint(1) NOT NULL,
+  `icontype` tinyint(1) unsigned NOT NULL,
+  `css` varchar(500) NOT NULL,
+  PRIMARY KEY (`xuesheng_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+
+
+]]></install>
+	<uninstall><![CDATA[
+]]></uninstall>
+	<upgrade><![CDATA[upgrade.php]]></upgrade>
+
+</manifest>

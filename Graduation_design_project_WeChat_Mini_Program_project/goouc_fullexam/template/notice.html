@@ -1,0 +1,558 @@
+<script src="{MODULE_URL}resource/library/aliyunVod/js/aliyun-oss-sdk-5.2.0.min.js"></script>
+<script src="{MODULE_URL}resource/library/aliyunVod/js/aliyun-upload-sdk-1.4.0.min.js"></script>
+<script src="{MODULE_URL}resource/library/aliyunVod/js/es6-promise.min.js"></script>
+{template "common/header"}
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; margin-top: -30px; margin-left: -150px; }
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+<ul class="nav nav-tabs">
+    <li {if $op == 'list'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('notice',array('op'=>'list'))}" >公告/文章管理</a>
+    </li>
+    <li {if $op == 'post'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('notice',array('op'=>'post'))}" >{if empty($inputid)}创建{else}修改{/if}公告/文章</a>
+    </li>
+    <li {if $op == 'category'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('notice',array('op'=>'category','oop'=>'list'))}" >分类设置</a>
+    </li>
+</ul>
+{if $op == 'list'}
+<div class="container"  style="margin-left: 0;background-color:transparent;width:100%;">
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="navbar-form navbar-left" role="search">
+                <input type="hidden" name="c" value="site">
+                <input type="hidden" name="a" value="entry">
+                <input type="hidden" name="m" value="goouc_fullexam">
+                <input type="hidden" name="do" value="notice">
+                <div class="form-group " >公告类型：
+                    <select name="type"  class="form-control" style="width:200px">
+                        <option value="0">--全部公告--</option>
+                        {loop $notice_type $k $v}
+                        <option value="{$k}" class="form-control" {if $k == $_GPC['type']}selected{/if} {if $k==2}style="display:none;"{/if}>{$v}</option>
+                        {/loop}
+                    </select>
+                </div>
+                <button type="submit"  class="btn btn-default bg-green">搜索</button>
+            </form>
+        </div>
+    </div>
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>标题</th>
+                    <th>类型</th>
+                    <th width="10%">状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {loop $list $item}
+                <tr>
+                    <td>{$item['id']}</td>
+                    <td>{$item['title']}</td>
+                    <td>{$notice_type[$item['type']]}</td>
+                    <td><div class="btn {if $item['status'] == 2}btn-danger{else}btn-info{/if}" data="{$item['id']}" onclick="cstatus(this)">{if $item['status'] == 2}未审核{elseif $item['status'] == 1}已审核{/if}</div></td>
+                    <td>
+                        <a href="{php echo $this->createWebUrl('notice', ['op' => 'post','id'=>$item['id']])}" class="btn btn-default btn-success btn-sm" >修改</a>
+                        <a href="{php echo $this->createWebUrl('notice', ['op' => 'delete','id'=>$item['id']])}" class="btn btn-default btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                    </td>
+                </tr>
+                {/loop}
+                </tbody>
+            </table>
+            {$page}
+        </div>
+    </div>
+</div>
+<script>
+    function cstatus(obj){
+        var obj = $(obj);
+        var id = obj.attr('data');
+        if(obj.hasClass('btn-danger')){
+            var status = 1;
+        }else{
+            var status = 2;
+        }
+        $.ajax({
+            type:'post',
+            url:"{php echo $this->createWebUrl('notice',array('op'=>'cstatus'))}",
+            data:{id:id,status:status},
+            success:function(res){
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    if(status == 1){
+                        obj.removeClass('btn-danger');
+                        obj.addClass('btn-info');
+                        obj.html('已审核');
+                    }else{
+                        obj.removeClass('btn-info');
+                        obj.addClass('btn-danger');
+                        obj.html('未审核');
+                    }
+                }else{
+                    xhToast(res.mess);
+                }
+            }
+        });
+    }
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+</script>
+{elseif $op == 'post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">类型</label>
+        <div class="col-sm-9">
+            <select name="type" class="form-control zzz" id="select">
+                {loop $notice_type $k $v}
+                <option value="{$k}"  {if $item['type']==$k}selected="selected"{/if} {if $item}disabled{/if} {if $k==2}style="display:none;"{/if}>{$v}</option>
+                {/loop}
+            </select>
+            <div class="help-block"></div>
+        </div>
+    </div>
+
+    <div class="form-group aaa" style="{if $item['type']==3}display:block{else}display:none;{/if}">
+        <label class="col-sm-2 control-label" style="width:98px;">文章类型</label>
+        <div class="col-sm-9">
+            <input type="radio" name="article_type" value="1" {if $item}disabled{/if} {if !isset($item['article_type'])} checked{else} {if $item['article_type'] == 1 }checked{/if}{/if}> 文章
+            <input type="radio" name="article_type" value="2" {if $item}disabled{/if} {if isset($item['article_type'])} {if $item['article_type'] == 2 }checked{/if}{/if}> 视频
+            <div class="help-block"></div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red">*</span>标题</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['title']}" class="form-control" name="title" >
+            <span class="help-block">标题</span>
+        </div>
+    </div>
+
+    <div class="form-group bbb" style="{if $item['type']==3}display:block;{else}display:none;{/if}">
+        <label class="col-sm-2 control-label" style="width:98px;">文章类别</label>
+        <div class="col-sm-8 col-xs-12">
+            {php echo tpl_form_field_category_2level('category', $parent, $son, $item['pcate'], $item['ccate'])}
+        </div>
+    </div>
+
+    <div class="form-group ccc" style="">
+        <label class="col-sm-2 control-label" style="width:98px;">文本域</label>
+        <div class="col-sm-9">
+            {php echo tpl_ueditor('content',$item['content']);}
+            <span class="help-block">描述</span>
+        </div>
+    </div>
+
+        <div class="form-group vid_aud" style="{if $item['article_type']==2}display:block;{else}display:none;{/if}">
+            <label class="col-sm-2 control-label" style="width:98px;" id="hkg_title">视频</label>
+            <div class="col-sm-10">
+                <input type="file" {if $item['video_audio_id'] == ''}style="display:block"{else}style="display:none"{/if} name="file" id="files" value=""  accept="video/mp4" class="btn btn-default"/>
+                <div id="edit" class="btn btn-danger" style="{if $item['video_audio_id'] != ''}display:block;{else}display:none;{/if}width:135px">修改已上传文件</div>
+                <input type="hidden" id="file_size"  value="0">
+                <input type="hidden" id="uploadAuth" value="">
+                <input type="hidden" id="uploadAddress" value="">
+                <input type="hidden" id="video_audio" name="video_audio" value="{$item['video_audio_id']}">
+                <div class="col-md-6 column" id="hkg_jd" style="display: none;margin-top: 20px;margin-left:-16px;width:328px">
+                    <div class="progress active progress-striped">
+                        <div class="progress-bar" id="jd" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="">
+                        </div>
+                    </div>
+                </div>
+                <div>上传成功后服务器需要一定的转码时间，无法直接预览，转码完成后在前台才能观看，需要时间与视频大小相关！</div>
+            </div>
+        </div>
+
+    <div class="form-group ddd" style="">
+        <label class="col-sm-2 control-label" style="width:98px;"><span style="color:red">*</span>图片</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_image('image',$item['image']);}
+            <span class="help-block">图片尺寸:149*88</span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+        <div class="col-sm-9">
+            <label class="radio-inline">
+                <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>未审核</label>
+            <label class="radio-inline">
+                <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>已审核</label>
+            <span class="help-block">默认已审核</span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+        </div>
+    </div>
+</form>
+
+<script>
+    $('.zzz').change(function() {
+        key = $("#select").val();
+        if(key == 3) {
+            $(".aaa").show();
+            $(".bbb").show();
+        } else if(key == 1){
+            $(".aaa").hide();
+            $(".bbb").hide();
+        }
+    })
+
+    $(".aaa").change(function() {
+        key = $("input[type='radio']:checked").val();
+        if(key == 2) {
+            $(".vid_aud").show();
+
+        } else {
+            $(".vid_aud").hide();
+
+        }
+    })
+
+</script>
+<script type="text/javascript">
+    var uploader = new AliyunUpload.Vod({
+        retryCount: 5,
+        'onUploadFailed': function (uploadInfo, code, message) {
+            // log("上传文件失败：" + uploadInfo.file.name + ",错误代码:" + code + ", 错误信息:" + message);
+            log('0');
+        },
+        'onUploadSucceed': function (uploadInfo) {
+            $('#files').val('');
+            $('#files').hide();
+            $('#edit').show();
+            log('0');
+        },
+        'onUploadProgress': function (uploadInfo, totalSize, loadedPercent) {
+            // log("正在上传:文件名：" + uploadInfo.file.name + ", 大小:" + ((totalSize/1024)/1024).toFixed(2) + "MB, 进度:" + (loadedPercent * 100.00).toFixed(2) + "%");
+            log((loadedPercent * 100.00).toFixed(2) );
+        },
+        onUploadCanceled:function(uploadInfo){
+            // log("用户取消上传文件：" + uploadInfo.file.name);
+        },
+        'onUploadstarted': function (uploadInfo) {
+            if (isVodMode()) {
+                if(!uploadInfo.video_audio)//这个文件没有上传异常
+                {
+                    //mock 上传凭证，实际产品中需要通过接口获取
+                    var uploadAuth = document.getElementById("uploadAuth").value;
+                    var uploadAddress = document.getElementById("uploadAddress").value;
+                    var video_audio = document.getElementById("video_audio").value;
+                    //实际环境中调用调用点播的获取上传凭证接口
+                    //https://help.aliyun.com/document_detail/55407.html?spm=a2c4g.11186623.6.629.CH7i3X
+                    //获取上传凭证后，调用setUploadAuthAndAddress
+                    uploader.setUploadAuthAndAddress(uploadInfo, uploadAuth, uploadAddress,video_audio);
+                }
+                else//如果videoId有值，根据videoId刷新上传凭证
+                {
+                    //mock 上传凭证 实际产品中需要通过接口获取
+                    var uploadAuth = document.getElementById("uploadAuth").value;
+                    var uploadAddress = document.getElementById("uploadAddress").value;
+                    //实际环境中调用点播的刷新上传凭证接口，获取凭证
+                    //https://help.aliyun.com/document_detail/55408.html?spm=a2c4g.11186623.6.630.BoYYcY
+                    //获取上传凭证后，调用setUploadAuthAndAddress
+                    uploader.setUploadAuthAndAddress(uploadInfo, uploadAuth, uploadAddress);
+                }
+            }
+            // log("开始上传文件：" + uploadInfo.file.name + ", endpoint:" + uploadInfo.endpoint + ", bucket:" + uploadInfo.bucket + ", object:" + uploadInfo.object);
+            log('0');
+        },
+        'onUploadEnd':function(uploadInfo){
+            // log("上传结束：已成功上传文件");
+            log("0");
+        }
+    });
+
+    //监听选择文件事件
+    var filef = function(event){
+        var file = event.target.files[0];
+        var file_size = parseFloat((file.size/1024)/1024).toFixed(2);
+        //判断一下之前有没有选择过视频  有的话删除阿里云信息
+        $('#file_size').val(file_size);
+        var url = "{php echo $this->createWebUrl('notice')}";
+        $.ajax({
+            type:'POST',
+            url:url,
+            data: {filename:file.name,op:'vedio_audio'},
+            dataType: "json",
+            success:function(res){
+                console.log(res);
+//                if(res.code == 2) {
+//                    $("#video_audio_id").val('');
+//                    xhToast(res.msg);
+//                }
+                $('#uploadAuth').val(res.UploadAuth);
+                $('#uploadAddress').val(res.UploadAddress);
+                $('#video_audio').val(res.VideoId);
+                addfile();
+            },
+            fail: function(res){
+                log("获取上传信息失败，请刷新重试!");
+            }
+        });
+    };
+
+    document.getElementById("files").addEventListener('change',filef);
+
+    function addfile(){
+        var file = document.getElementById('files').files;
+        var userData;
+        if(isVodMode()){
+            userData = '{"Vod":{"StorageLocation":"","UserData":{"IsShowWaterMark":"true","Priority":"7"}}}';
+        }else{
+            userData = '{"Vod":{"StorageLocation":"","Title":"'+file[0].name+'","Description":"","CateId":"","Tags":"","UserData":""}}';
+        }
+
+        // log('待上传文件：'+file[0].name);
+        log('0');
+        if(isVodMode()){
+            uploader.addFile(file[0],null,null,null,userData);
+        }
+        uploader.startUpload();
+    }
+
+    function isVodMode(){
+        var uploadAuth = document.getElementById('uploadAuth').value;
+        return (uploadAuth && uploadAuth.length > 0);
+    };
+
+    var textarea = document.getElementById('textarea');
+    function log(value){
+        if(!value){
+            return;
+        }
+        if(Math.floor(Number(value)) <= 0 || Math.floor(Number(value)) >= 100){
+            $('#hkg_jd').fadeOut()
+            if(Math.floor(Number(value)) == 100){
+                $('#hkg_tk').fadeIn()
+                var timer=setTimeout(function(){
+                    $('#hkg_tk').fadeOut()
+                },2000)
+            }
+        }else{
+            $('#jd').css({width:value+'%'});
+            $('#hkg_jd').fadeIn()
+        }
+    }
+
+    //修改已上传的音/视频
+    $('#edit').on('click',function(){
+        var r = confirm('你确定要删除已上传视频吗？数据无价，请谨慎删除');
+        if(r == true){
+            var key = $('#video_audio').val();
+            var url = "{php echo $this->createweburl('notice')}";
+            var article_id = "{$item['id']}";
+            $.ajax({
+                type:"POST",
+                url:url,
+                data:{key:key,op:'changefile',article_id:article_id},
+                success:function(res){
+                    var res = JSON.parse(res);
+                    if(res.RequestId != ''){
+                        $('#files').css({'display':'block'});
+                        $('#edit').css({'display':'none'});
+                        // $('#btn').css({'display':'none'});
+                        $('#video_audio').val('');
+                    }
+                }
+            });
+        }
+    });
+</script>
+<script>
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+</script>
+{elseif $op == 'category'}
+    {if $oop == 'list'}
+    <div class="container"  style="margin-left: 0;background-color:transparent;width:100%;">
+        <div class="row clearfix">
+            <div class="col-md-12 column">
+                <div class="container" style="background-color:transparent;width:100%;">
+                    <div class="row clearfix">
+                        <div class="col-md-12 column">
+                            <a href="{php echo $this->createWebUrl('notice',array('op'=>'category','oop'=>'post'))}" class="btn btn-success btn-sm" style="margin-bottom: 15px;float: right">添加分类</a>
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>排序值</th>
+                                    <th>名称</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {loop $list $item}
+                                <tr>
+                                    <td>{$item['id']}</td>
+                                    <td>{$item['order']}</td>
+                                    <td>{$item['name']}<a href="javascript:void(0)" style="float: right" class="btn btn-default bg-red" onclick="son({$item['id']},this)">+</a><div style="clear: both"></div></td>
+
+                                    <td><div class="btn {if $item['status'] == 2}btn-danger btn-sm{else}btn-info btn-sm{/if}" data="{$item['id']}" onclick="cstatus(this)">{if $item['status'] == 2}不显示{elseif $item['status'] == 1}已显示{/if}</div></td>
+                                    <td>
+                                        <a href="{php echo $this->createWebUrl('notice', ['op' => 'category','oop'=>'post','cateid'=>$item['id']])}" class="btn btn-default btn-success btn-sm">修改</a>
+                                        <a href="{php echo $this->createWebUrl('notice', ['op' => 'category','oop'=>'delete','cateid'=>$item['id']])}" class="btn btn-default btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                                    </td>
+                                    <!--子分类-->
+                                    {if !empty($item['son'])}
+                                    {loop $item['son'] $v}
+                                <tr style="display:none" class="son{$item['id']}">
+                                    <td>{$v['id']}</td>
+                                    <td>{$v['order']}</td>
+                                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{$v['name']}</td>
+
+                                    <td><div class="btn {if $v['status'] == 2}btn-danger btn-sm{else}btn-info btn-sm{/if}" data="{$v['id']}" onclick="cstatus(this)">{if $v['status'] == 2}不显示{elseif $v['status'] == 1}已显示{/if}</div></td>
+                                    <td>
+                                        <a href="{php echo $this->createWebUrl('notice', ['op' => 'category','oop'=>'post','cateid'=>$v['id']])}" class="btn btn-default btn-sm btn-success">修改</a>
+                                        <a href="{php echo $this->createWebUrl('notice', ['op' => 'category','oop'=>'delete','cateid'=>$v['id']])}" class="btn btn-default btn-sm btn-danger" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除</a>
+                                    </td>
+                                </tr>
+                                {/loop}
+                                {/if}
+                                <!--子分类-->
+                                </tr>
+
+                                {/loop}
+                                </tbody>
+                            </table>
+                            {$page}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <script>
+        function cstatus(obj){
+            var obj = $(obj);
+            var id = obj.attr('data');
+            if(obj.hasClass('btn-danger')){
+                var status = 1;
+            }else{
+                var status = 2;
+            }
+            $.ajax({
+                type:'post',
+                url:"{php echo $this->createWebUrl('notice',array('oop'=>'cstatus','op'=>'category'))}",
+                data:{cateid:id,status:status},
+                success:function(res){
+                    var res = JSON.parse(res);
+                    if(res.code == 200){
+                        if(status == 1){
+                            obj.removeClass('btn-danger');
+                            obj.addClass('btn-info');
+                            obj.html('已显示');
+                        }else{
+                            obj.removeClass('btn-info');
+                            obj.addClass('btn-danger');
+                            obj.html('不显示');
+                        }
+                    }else{
+                        xhToast(res.mess);
+                    }
+                }
+            });
+        }
+        function son(pid,obj){
+            console.log(pid,obj);
+            var obj = $(obj);
+            if(obj.hasClass('btn-default')){
+                console.log(11);
+                $('.son'+pid).show();
+                obj.removeClass('btn-default');
+                obj.addClass('btn-danger');
+            }else if(obj.hasClass('btn-danger')){
+                console.log(22);
+                $('.son'+pid).hide();
+                obj.removeClass('btn-danger');
+                obj.addClass('btn-default');
+            }
+
+        }
+        function xhToast(_text){
+            $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+            setTimeout(function(){
+                $('.xh-toast-block').remove();
+            },2000);
+        }
+    </script>
+    {elseif $oop == 'post'}
+    <form action="" method="post" class="form-horizontal form">
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">所属分类</label>
+            <div class="col-sm-9">
+                <select name="pid"  class="form-control">
+                    <option value="0" {if empty($item['id'])}selected{/if}>顶级分类</option>
+                    {loop $plist $k $v}
+                    <option value="{$v['id']}" {if $v['id'] == $item['pid']}selected{/if}>{$v['name']}</option>
+                    {/loop}
+                </select>
+                <span class="help-block">默认添加顶级分类</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">分类名称</label>
+            <div class="col-sm-9">
+                <input type="text" value="{$item['name']}" class="form-control" name="name" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">排序</label>
+            <div class="col-sm-9">
+                <input type="number" value="{if $item['order']}{$item['order']}{else}0{/if}" class="form-control" name="order" >
+                <span class="help-block"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+            <div class="col-sm-9">
+                <label class="radio-inline">
+                    <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>隐藏</label>
+                <label class="radio-inline">
+                    <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>显示</label>
+                <span class="help-block">默认显示</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label" style="width:98px;"></label>
+            <div class="col-sm-2">
+                <input type="hidden" name="id" value="{$item['id']}">
+                <input type="hidden" name="token" value="{$_W['token']}" />
+                <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+            </div>
+        </div>
+
+    </form>
+    {/if}
+
+{/if}
+
+{template "common/footer"}

@@ -1,0 +1,525 @@
+<script src="https://cdn.bootcss.com/echarts/4.2.1-rc1/echarts.min.js"></script>
+{template "common/header"}
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; margin-top: -30px; margin-left: -150px; }
+    .modeladd li{
+        padding-top: 5px;
+        padding-bottom: 5px;
+        list-style: none;
+        width: 100%;
+        float: left;
+    }
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+<ul class="nav nav-tabs">
+    <li {if $op == 'list'}class="active"{/if}>
+        <a href="{php echo $this->createWebUrl('user',array('op'=>'list'))}" >用户列表</a>
+    </li>
+    <li {if $op == 'getinfo'}class="active"{/if} {if $op == 'getinfo'}style='display':block;{else}style="display:none;{/if}>
+    <a href="##" >考试记录</a>
+    </li>
+</ul>
+{if $op == 'list'}
+<div class="container"  style="margin-left: 0;background-color:transparent;width:100%;">
+    <div class="panel panel-info">
+        <div class="panel-heading">筛选</div>
+        <div class="panel-body">
+            <form action="./index.php" method="get" class="navbar-form navbar-left" role="search">
+                <input type="hidden" name="c" value="site">
+                <input type="hidden" name="a" value="entry">
+                <input type="hidden" name="m" value="goouc_fullexam">
+                <input type="hidden" name="do" value="user">
+                <div class="form-group " >用户状态：
+                    <select name="status"  class="form-control" style="width:200px">
+                        <option value="0" {if empty($_GPC['status'])}selected="selected"{/if}>--全部--</option>
+                        <option value="1" {if $_GPC['status'] == 1}selected="selected"{/if}>启用</option>
+                        <option value="2" {if $_GPC['status'] == 2}selected="selected"{/if}>已禁用</option>
+                    </select>
+                </div>
+                <div class="form-group " >
+                    <input type="text" name="keywords" class="form-control" placeholder="用户昵称/手机号"value="{$_GPC['keywords']}">
+                </div>
+                <button type="submit"  class="btn btn-default bg-green">搜索</button>
+            </form>
+        </div>
+    </div>
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+            <table class="table">
+                <thead >
+                    <tr>
+                        <th>选择</th>
+                        <th>昵称</th>
+                        <th>头像</th>
+                        <th>手机</th>
+                        <th>姓名</th>
+                        <th>考试次数</th>
+                        <th>及格次数</th>
+                        <th>平均分</th>
+                        <th>最高分</th>
+                        <th>刷题进度</th>
+                        <th>用户状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {loop $list $item}
+                    <tr>
+                        <td style="text-align: center;">
+                            <input type="checkbox" value="{$item['id']}">
+                        </td>
+                        <td><a style="color:green;" data-toggle="tooltip" data-placement="bottom" href="{php echo $this->createWebUrl('user',array('op'=>'getinfo','uid'=>$item['id']))}" title="点击查看考试信息">{$item['nickname']}</a></td>
+                        <td><img src="{$item['headimg']}" width="40px" height="40px" alt=""></td>
+                        <td>{if $item['phone']!='null'}{$item['phone']}{/if}</td>
+                        <td>{$item['name']}</td>
+                        <td>{$item['total_donum']}</td>
+                        <td>{$item['pass_num']}</td>
+                        <td>{$item['average']}</td>
+                        <td>{$item['max_score']}</td>
+                        <td>{$item['dotest_num']}/{$total_testnum}</td>
+                        <td>{if $item['status'] == 1}<span style="color:green">正常</span>{elseif $item['status']== 2}<span style="color:red">禁用</span>{/if}</td>
+                        <td>
+                            <a href="javascript:void(0)" class="btn btn-default btn-sm" data-uid="{$item['id']}" data-status="{$item['status']}" onclick="status(this)">{if $item['status'] == 1}<span style="color:red">禁用</span>{elseif $item['status']== 2}<span style="color:green">启用</span>{/if}</a>
+                        </td>
+                    </tr>
+                    {/loop}
+                </tbody>
+                <tfoot>
+                <tr >
+                    <th colspan="13">
+                        <button class="btn btn-danger btn-sm" onclick="batch(2)">批量禁用</button>
+                        <button class="btn btn-success btn-sm" onclick="batch(1)">批量启用</button>
+                    </th>
+                </tr>
+                </tfoot>
+            </table>
+            {$page}
+        </div>
+    </div>
+</div>
+<script>
+    function status(obj){
+        var obj = $(obj);
+        var uid = obj.attr('data-uid');
+        var status = obj.attr('data-status');
+        if(status == 1){
+            status = 2;
+        }else{
+            status = 1;
+        }
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("user",array("op"=>"delete"))}',
+            data:{id:uid,status:status},
+            success:function(res){
+                var res = JSON.parse(res);
+                console.log(res);
+                if(res.code == 200){
+                    if(status == 2){
+                        obj.attr({'data-status':1});
+                    }else{
+                        obj.attr({'data-status':2});
+                    }
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.href = '{php echo $this->createWebUrl("user")}';
+                    },2000);
+                }else{
+                    xhToast(res.mess);
+                }
+            }
+        });
+    }
+    //批量操作
+    function batch(status){
+        var checkbox = $('input[type="checkbox"]');
+        var dat = [];
+        for(var i=0;i<checkbox.length;i++){
+            console.log(checkbox[i]);
+            if($(checkbox[i]).prop('checked')){
+                dat.push($(checkbox[i]).val());
+            }
+        }
+        $.ajax({
+            type:'post',
+            url:'{php echo $this->createWebUrl("user",array("op"=>"alldelete"))}',
+            data:{arrayid:dat,status:status},
+            success:function(res){
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    xhToast(res.mess);
+                    setTimeout(function(){
+                        location.reload();
+                    },2000);
+                }else{
+                    xhToast(res.mess);
+                }
+            }
+        });
+    }
+
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+    function  formatDateTimehour(inputTime)  {
+        var  date;
+        if (inputTime){
+            date = new Date(Number(inputTime) * 1000);
+        }else{
+            date = new Date();
+        }
+        var  y  =  date.getFullYear();
+        var  m  =  date.getMonth()  +  1;
+        m  =  m  <  10  ?  ('0'  +  m)  :  m;
+        var  d  =  date.getDate();
+        d  =  d  <  10  ?  ('0'  +  d)  :  d;
+        var  h  =  date.getHours();
+        h  =  h  <  10  ?  ('0'  +  h)  :  h;
+        var  minute  =  date.getMinutes();
+        var  second  =  date.getSeconds();
+        minute =  minute  <  10  ?  ('0'  +  minute)  :  minute;
+        second =  second  <  10  ?  ('0'  +  second)  :  second;
+        return  y  +  '-'  +  m  +  '-'  +  d + ' ' + h + ':' + minute ;
+        // return y + '-' + m + '-' + d;   
+    };
+</script>
+
+{elseif $op == 'getinfo'}
+<div>
+    <div class="panel panel-info">
+        <div class="panel-heading">考试记录({$nickname})
+            <a href="{php echo $this->createWebUrl('user',['op'=>'getinfo','oop'=>'quanzhen','uid'=>$uid])}" {if $oop=="quanzhen"}class='lable label-primary'{/if}>全真</a>
+            <a href="{php echo $this->createWebUrl('user',['op'=>'getinfo','oop'=>'other','uid'=>$uid])}" {if $oop=="other"}class='lable label-primary'{/if}>其他</a>
+        </div>
+    </div>
+    {if $oop == 'quanzhen'}
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:100px;">参加的考试</th>
+                    <th style="width:100px;">最后得分</th>
+                    <th style="width:100px;">是否及格</th>
+                    <th style="width:120px;">参加时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {loop $exam_list $item}
+                    <tr>
+                        <td>{$item['title']}</td>
+                        <td>{$item['franction']}</td>
+                        <td>{if $item['pass']==1}<span style="color:green;">是</span>{else}<span style="color:red;">否</span>{/if}</td>
+                        <td>{php echo date('Y-m-d H:i',$item['createtime'])}</td>
+                    </tr>
+                    {/loop}
+                </tbody>
+                <input name="token" type="hidden" value="{$_W['token']}" />
+                <input type='hidden' name="uid" value="{$uid}">
+            </table>
+            {$page}
+        </div>
+    </div>
+    {elseif $oop == 'other'}
+    <div class="panel panel-default">
+        <div class="panel-body table-responsive">
+            <table class="table table-hover">
+                <thead class="navbar-inner">
+                <tr>
+                    <th style="width:100px;">参加的考试</th>
+                    <th style="width:100px;">最后得分</th>
+                    <th style="width:100px;">是否及格</th>
+                    <th style="width:120px;">参加时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                {loop $other_list $val}
+                <tr>
+                    <td>{if $val['type']==2}优先未做{else}智能考试{/if}</td>
+                    <td>{$val['franction']}</td>
+                    <td>{if $val['pass']==1}<span style="color:green;">是</span>{else}<span style="color:red;">否</span>{/if}</td>
+                    <td>{php echo date('Y-m-d H:i',$val['createtime'])}</td>
+                </tr>
+                {/loop}
+                </tbody>
+                <input name="token" type="hidden" value="{$_W['token']}" />
+                <input type='hidden' name="uid" value="{$uid}">
+            </table>
+            {$page}
+        </div>
+    </div>
+    {/if}
+</div>
+
+<div style="display:flex;">
+    <div>
+        {if !empty($exam_list)}
+            <div id="exam" style="width: 600px;height:400px;"></div>
+            <p style="text-align:center">全真</p>
+        {else}
+
+        {/if}
+    </div>
+
+    <div>
+        {if !empty($other_list)}
+            <div id="other" style="width:600px;height:400px;"></div>
+            <p style="text-align:center">优先未做/智能考试</p>
+        {else}
+
+        {/if}
+    </div>
+</div>
+
+<!--<div style="display:flex;justify-content:center;width:73%;">-->
+    <!--<div id="two" style="width:600px;height:400px;"></div>-->
+<!--</div>-->
+<script>
+    var myChartSuper = echarts.init(document.getElementById('two'));
+    var colors = ['#5793f3', '#d14a61', '#675bba'];
+    var optionSuper = {
+        color: colors,
+        tooltip: {
+            trigger: 'none',
+            axisPointer: {
+                type: 'cross'
+            }
+        },
+        legend: {
+            data:['全真模拟', '优先未做/智能考试']
+        },
+        grid: {
+            top: 70,
+            bottom: 50
+        },
+        xAxis: [
+            {
+                type: 'category',
+                axisTick: {
+                    alignWithLabel: true
+                },
+                axisLine: {
+                    onZero: false,
+                    lineStyle: {
+                        color: colors[1]
+                    }
+                },
+                axisPointer: {
+                    label: {
+                        formatter: function (params) {
+                            return '成绩  ' + params.value
+                                + (params.seriesData.length ? '：' + params.seriesData[0].data : '');
+                        }
+                    }
+                },
+                data: [
+                    {if empty($other_list[0]['createtime'])}'-'{else}timestampToTime({$other_list[0]['createtime']}){/if},
+                    {if empty($other_list[1]['createtime'])}'-'{else}timestampToTime({$other_list[1]['createtime']}){/if},
+                    {if empty($other_list[2]['createtime'])}'-'{else}timestampToTime({$other_list[2]['createtime']}){/if},
+                    {if empty($other_list[3]['createtime'])}'-'{else}timestampToTime({$other_list[3]['createtime']}){/if},
+                    {if empty($other_list[4]['createtime'])}'-'{else}timestampToTime({$other_list[4]['createtime']}){/if},
+                    {if empty($other_list[5]['createtime'])}'-'{else}timestampToTime({$other_list[5]['createtime']}){/if},
+                    {if empty($other_list[6]['createtime'])}'-'{else}timestampToTime({$other_list[6]['createtime']}){/if},
+                    {if empty($other_list[7]['createtime'])}'-'{else}timestampToTime({$other_list[7]['createtime']}){/if},
+                    {if empty($other_list[8]['createtime'])}'-'{else}timestampToTime({$other_list[8]['createtime']}){/if},
+                    {if empty($other_list[9]['createtime'])}'-'{else}timestampToTime({$other_list[9]['createtime']}){/if},
+                ]
+            },
+            {
+                type: 'category',
+                axisTick: {
+                    alignWithLabel: true
+                },
+                axisLine: {
+                    onZero: false,
+                    lineStyle: {
+                        color: colors[0]
+                    }
+                },
+                axisPointer: {
+                    label: {
+                        formatter: function (params) {
+                            return '成绩  ' + params.value
+                                + (params.seriesData.length ? '：' + params.seriesData[0].data : '');
+                        }
+                    }
+                },
+                data: [
+                    {if empty($exam_list[0]['createtime'])}'-'{else}timestampToTime({$exam_list[0]['createtime']}){/if},
+                    {if empty($exam_list[1]['createtime'])}'-'{else}timestampToTime({$exam_list[1]['createtime']}){/if},
+                    {if empty($exam_list[2]['createtime'])}'-'{else}timestampToTime({$exam_list[2]['createtime']}){/if},
+                    {if empty($exam_list[3]['createtime'])}'-'{else}timestampToTime({$exam_list[3]['createtime']}){/if},
+                    {if empty($exam_list[4]['createtime'])}'-'{else}timestampToTime({$exam_list[4]['createtime']}){/if},
+                    {if empty($exam_list[5]['createtime'])}'-'{else}timestampToTime({$exam_list[5]['createtime']}){/if},
+                    {if empty($exam_list[6]['createtime'])}'-'{else}timestampToTime({$exam_list[6]['createtime']}){/if},
+                    {if empty($exam_list[7]['createtime'])}'-'{else}timestampToTime({$exam_list[7]['createtime']}){/if},
+                    {if empty($exam_list[8]['createtime'])}'-'{else}timestampToTime({$exam_list[8]['createtime']}){/if},
+                    {if empty($exam_list[9]['createtime'])}'-'{else}timestampToTime({$exam_list[9]['createtime']}){/if},
+                ]
+            }
+        ],
+        yAxis: [
+            {
+                type: 'value'
+            }
+        ],
+        series: [
+            {
+                name:'全真模拟',
+                type:'line',
+                xAxisIndex: 1,
+                smooth: true,
+                data: [
+                    '{$exam_list[0]["franction"]}',
+                    '{$exam_list[1]["franction"]}',
+                    '{$exam_list[2]["franction"]}',
+                    '{$exam_list[3]["franction"]}',
+                    '{$exam_list[4]["franction"]}',
+                    '{$exam_list[5]["franction"]}',
+                    '{$exam_list[6]["franction"]}',
+                    '{$exam_list[7]["franction"]}',
+                    '{$exam_list[8]["franction"]}',
+                    '{$exam_list[9]["franction"]}'
+                ]
+            },
+            {
+                name:'优先未做/智能考试',
+                type:'line',
+                smooth: true,
+                data: [
+                    '{$other_list[0]["franction"]}',
+                    '{$other_list[1]["franction"]}',
+                    '{$other_list[2]["franction"]}',
+                    '{$other_list[3]["franction"]}',
+                    '{$other_list[4]["franction"]}',
+                    '{$other_list[5]["franction"]}',
+                    '{$other_list[6]["franction"]}',
+                    '{$other_list[7]["franction"]}',
+                    '{$other_list[8]["franction"]}',
+                    '{$other_list[9]["franction"]}'
+                ]
+            }
+        ]
+    };
+    myChartSuper.setOption(optionSuper);
+
+    function timestampToTime(timestamp) {
+        var date = new Date(timestamp * 1000);//时间戳为10位需*1000，时间戳为13位的话不需乘1000
+//        var Y = date.getFullYear() + '-';
+        var M = (date.getMonth()+1 < 10 ? '0'+(date.getMonth()+1) : date.getMonth()+1) + '-';
+        var D = (date.getDate() < 10 ? '0'+date.getDate() : date.getDate()) + ' ';
+//        var h = (date.getHours() < 10 ? '0'+date.getHours() : date.getHours()) + ':';
+//        var m = (date.getMinutes() < 10 ? '0'+date.getMinutes() : date.getMinutes()) + ':';
+//        var s = (date.getSeconds() < 10 ? '0'+date.getSeconds() : date.getSeconds());
+        return M+D;
+//            +h+m+s;
+//Y+
+    }
+</script>
+
+<script>
+    {if !empty($exam_list)}
+        var myChart = echarts.init(document.getElementById('exam'));
+        // 指定图表的配置项和数据
+        var option = {
+            xAxis: {
+                type: 'category',
+                data: [
+                    {if empty($exam_list[0]['createtime'])}''{else}timestampToTime({$exam_list[0]['createtime']}){/if},
+                    {if empty($exam_list[1]['createtime'])}''{else}timestampToTime({$exam_list[1]['createtime']}){/if},
+                    {if empty($exam_list[2]['createtime'])}''{else}timestampToTime({$exam_list[2]['createtime']}){/if},
+                    {if empty($exam_list[3]['createtime'])}''{else}timestampToTime({$exam_list[3]['createtime']}){/if},
+                    {if empty($exam_list[4]['createtime'])}''{else}timestampToTime({$exam_list[4]['createtime']}){/if},
+                    {if empty($exam_list[5]['createtime'])}''{else}timestampToTime({$exam_list[5]['createtime']}){/if},
+                    {if empty($exam_list[6]['createtime'])}''{else}timestampToTime({$exam_list[6]['createtime']}){/if},
+                    {if empty($exam_list[7]['createtime'])}''{else}timestampToTime({$exam_list[7]['createtime']}){/if},
+                    {if empty($exam_list[8]['createtime'])}''{else}timestampToTime({$exam_list[8]['createtime']}){/if},
+                    {if empty($exam_list[9]['createtime'])}''{else}timestampToTime({$exam_list[9]['createtime']}){/if},
+                ]
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [{
+                data: [
+                    '{$exam_list[0]["franction"]}',
+                    '{$exam_list[1]["franction"]}',
+                    '{$exam_list[2]["franction"]}',
+                    '{$exam_list[3]["franction"]}',
+                    '{$exam_list[4]["franction"]}',
+                    '{$exam_list[5]["franction"]}',
+                    '{$exam_list[6]["franction"]}',
+                    '{$exam_list[7]["franction"]}',
+                    '{$exam_list[8]["franction"]}',
+                    '{$exam_list[9]["franction"]}'
+                ],
+                type: 'line'
+            }]
+        };
+        // 使用刚指定的配置项和数据显示图表。
+        myChart.setOption(option);
+    {/if}
+
+    {if !empty($other_list)}
+        var myCharts = echarts.init(document.getElementById('other'));
+        var options = {
+            xAxis: {
+                type: 'category',
+                data: [
+                    {if empty($other_list[0]['createtime'])}''{else}timestampToTime({$other_list[0]['createtime']}){/if},
+                    {if empty($other_list[1]['createtime'])}''{else}timestampToTime({$other_list[1]['createtime']}){/if},
+                    {if empty($other_list[2]['createtime'])}''{else}timestampToTime({$other_list[2]['createtime']}){/if},
+                    {if empty($other_list[3]['createtime'])}''{else}timestampToTime({$other_list[3]['createtime']}){/if},
+                    {if empty($other_list[4]['createtime'])}''{else}timestampToTime({$other_list[4]['createtime']}){/if},
+                    {if empty($other_list[5]['createtime'])}''{else}timestampToTime({$other_list[5]['createtime']}){/if},
+                    {if empty($other_list[6]['createtime'])}''{else}timestampToTime({$other_list[6]['createtime']}){/if},
+                    {if empty($other_list[7]['createtime'])}''{else}timestampToTime({$other_list[7]['createtime']}){/if},
+                    {if empty($other_list[8]['createtime'])}''{else}timestampToTime({$other_list[8]['createtime']}){/if},
+                    {if empty($other_list[9]['createtime'])}''{else}timestampToTime({$other_list[9]['createtime']}){/if},
+                ]
+            },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [{
+                    data: [
+                        '{$other_list[0]["franction"]}',
+                        '{$other_list[1]["franction"]}',
+                        '{$other_list[2]["franction"]}',
+                        '{$other_list[3]["franction"]}',
+                        '{$other_list[4]["franction"]}',
+                        '{$other_list[5]["franction"]}',
+                        '{$other_list[6]["franction"]}',
+                        '{$other_list[7]["franction"]}',
+                        '{$other_list[8]["franction"]}',
+                        '{$other_list[9]["franction"]}'
+                    ],
+                    type: 'line'
+                }]
+            };
+        // 使用刚指定的配置项和数据显示图表。
+        myCharts.setOption(options);
+    {/if}
+
+    function timestampToTime(timestamp) {
+        var date = new Date(timestamp * 1000);//时间戳为10位需*1000，时间戳为13位的话不需乘1000
+//        var Y = date.getFullYear() + '-';
+        var M = (date.getMonth()+1 < 10 ? '0'+(date.getMonth()+1) : date.getMonth()+1) + '-';
+        var D = (date.getDate() < 10 ? '0'+date.getDate() : date.getDate()) + ' ';
+//        var h = (date.getHours() < 10 ? '0'+date.getHours() : date.getHours()) + ':';
+//        var m = (date.getMinutes() < 10 ? '0'+date.getMinutes() : date.getMinutes()) + ':';
+//        var s = (date.getSeconds() < 10 ? '0'+date.getSeconds() : date.getSeconds());
+        return M+D;
+//            +h+m+s;
+//Y+
+    }
+
+</script>
+
+{/if}
+{template "common/footer"}

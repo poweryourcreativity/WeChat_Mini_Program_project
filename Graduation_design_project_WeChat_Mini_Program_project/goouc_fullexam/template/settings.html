@@ -1,0 +1,300 @@
+<form action="" method="post" class="form-horizontal form" >
+    <div class="container" style='width:100%;'>
+        <div class="row clearfix">
+            <div class="col-md-12 column">
+                <div class="panel panel-info">
+                    <div class="panel-heading">基本设置</div>
+                    <div class="panel-body">
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span style="color:red;">*</span>商家微信号(必填)</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{if $item['wechat_number']}{$item['wechat_number']}{else}&#29992;&#25143;&#22312;&#31215;&#20998;&#21830;&#22478;&#20817;&#25442;&#31036;&#21697;&#29992;&#20110;&#32852;&#31995;&#21830;&#23478;{/if}"placeholder="&#22777;&#38155;&#28304;&#30721;&#32;&#119;&#119;&#119;&#46;&#121;&#102;&#112;&#104;&#112;&#46;&#99;&#110;" class="form-control" name="wechat_number" >
+                                
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">支付开启</label>
+                            <div class="col-sm-9">
+                                <label class="radio-inline">
+                                    <input type="radio" value="2"  name="pay_open" {if !isset($item['pay_open']) || $item['pay_open'] == 2}checked{/if}>关闭</label>
+                                <label class="radio-inline">
+                                    <input type="radio" value="1"  name="pay_open" {if $item['pay_open'] == 1 }checked{/if}>开启</label>
+                                <span class="help-block">默认关闭</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">微信支付商户号</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['mchid']}" class="form-control" name="mchid" >
+                                <span class="help-block">用于微信支付</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">支付秘钥</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['pay_secret']}" class="form-control" name="pay_secret" >
+                                <span class="help-block">用于微信支付</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">验证码模板ID</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['TemplateCode']}" class="form-control" name="TemplateCode" >
+                                <span class="help-block"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">短信签名</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['SignName']}" class="form-control" name="SignName" >
+                                <span class="help-block"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">短信accessKeyId</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['sms_accessKeyId']}" class="form-control" name="sms_accessKeyId" >
+                                <span class="help-block"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">短信accessKeySecret</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['sms_accessKeySecret']}" class="form-control" name="sms_accessKeySecret" >
+                                <span class="help-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-md-2 control-label">阿里云点播配置</label>
+                            <div class="col-sm-9">
+                                <div class="input-group">
+                                    <span class="input-group-addon">RegionId(区域) </span>
+                                    <input type="text" class="form-control" name="RegionId"
+                                           value="{$item['RegionId']}">
+                                </div>
+                                <div class="input-group">
+                                    <span class="input-group-addon">AccessKeyId    </span>
+                                    <input type="text" class="form-control" name="AccessKeyId"
+                                           value="{$item['AccessKeyId']}">
+                                </div>
+                                <div class="input-group">
+                                    <span class="input-group-addon">AccessKeySecret</span>
+                                    <input type="text" class="form-control" name="AccessKeySecret"
+                                           value="{$item['AccessKeySecret']}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">高频考点每题消耗</label>
+                            <div class="col-sm-3 col-xs-12">
+                                <div class="input-group">
+                                    <input type="number" class="form-control" min="0" name="use_integral_num" value="{$item['use_integral_num']}">
+                                    <span class="input-group-addon">积分</span>
+                                </div>
+                                <span class="help-block">用户每做一道高频考点题消耗积分数量</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">答对一题奖励</label>
+                            <div class="col-sm-3 col-xs-12">
+                                <div class="input-group">
+                                    <input type="number" class="form-control" min="0" name="reward_integral" value="{$item['reward_integral']}">
+                                    <span class="input-group-addon">积分</span>
+                                </div>
+                                <span class="help-block">用户每答对一题获取的积分数量</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">每日达标量</label>
+                            <div class="col-sm-9">
+                                <div class="">
+                                    <input type="number" class="form-control" min="0" name="standard" value="{$item['standard']}">
+                                </div>
+                                <span class="help-block">每日答题达标量(默认5)</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">题库体验题数</label>
+                            <div class="col-sm-9">
+                                <div class="">
+                                    <input type="number" class="form-control" min="0" name="freepoolnum" value="{$item['freepoolnum']}">
+                                </div>
+                                <span class="help-block">付费题库试答题数</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">知识点体验章数</label>
+                            <div class="col-sm-9">
+                                <div class="">
+                                    <input type="number" class="form-control" min="0" name="freeknowledgenum" value="{$item['freeknowledgenum']}">
+                                </div>
+                                <span class="help-block">付费知识点试看章数</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">轮播图高度</label>
+                            <div class="col-sm-9">
+                                <input type="number" min="1" value="{$item['banner_height']}" class="form-control" name="banner_height" >
+                                <span class="help-block">像素(默认232)</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">学生区分</label>
+                            <div class="col-sm-9">
+                                <label class="radio-inline">
+                                    <input type="radio" value="2"  name="student_open" {if isset($item['student_open'])} {if $item['student_open'] == 2 }checked{/if}{/if}>关闭</label>
+                                <label class="radio-inline">
+                                    <input type="radio" value="1"  name="student_open" {if !isset($item['student_open'])} checked{else} {if $item['student_open'] == 1 }checked{/if}{/if}>开启</label>
+                                <span class="help-block">默认开启</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-info">
+                    <div class="panel-heading"><span style="color:red;">*</span>试卷设置(<span style="color:red;">不添时填0</span>)</div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">题型设置</label>
+                            <div class="col-sm-10">
+                                {loop $test_type $k $v}
+                                    <div style="display: flex;margin-bottom: 10px;">
+                                        <div class=" ">
+                                            <label for="num_{$k}" class="col-sm-4 control-label">{$v['name']}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;包含：</label>
+                                            <div class="col-sm-6">
+                                                <input type="number" name="num_{$k}" value="{php echo $item['franction'][$k]['num_'.$k];}" class="form-control" style="border-radius: 6px;" id="num_{$k}">
+                                            </div>
+                                            <span class="col-sm-2" style="line-height: 34px" >道</span>
+                                        </div>
+                                        <div class=" ">
+                                            <label for="franction_{$k}" class="col-sm-2 control-label">每题：</label>
+                                            <div class="col-sm-6">
+                                                <input type="number" name="franction_{$k}" value="{php echo $item['franction'][$k]['franction_'.$k];}" class="form-control" style="border-radius: 6px;" id="franction_{$k}">
+                                            </div>
+                                            <span class="col-sm-2" style="line-height: 34px" >分</span>
+                                        </div>
+                                        <div class="" style="line-height: 34px;min-width:170px" >
+                                            <span >目前题库拥有<b>{$v['name']}</b>　<span style="color:red">{$v['num']}</span> 道</span>
+                                        </div>
+                                    </div>
+                                   
+                                {/loop}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">考试时长</label>
+                            <div class="col-sm-9">
+                                <input type="number" name="paper_time" class="form-control" value="{$item['paper_time']}">
+                                <span class="help-block">单位(分钟)</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">及格分数</label>
+                            <div class="col-sm-9">
+                                <input type="number" name="pass" class="form-control" value="{$item['pass']}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">良好分数</label>
+                            <div class="col-sm-9">
+                                <input type="number" name="good" class="form-control" value="{$item['good']}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">优异分数</label>
+                            <div class="col-sm-9">
+                                <input type="number" name="excellent" class="form-control" value="{$item['excellent']}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-info">
+                    <div class="panel-heading">分享设置</div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">每次分享获得</label>
+                            <div class="col-sm-3 col-xs-12">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="share_integral" value="{$item['share_integral']}">
+                                    <span class="input-group-addon">积分</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">每天分享获得上限</label>
+                            <div class="col-sm-3 col-xs-12">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="shareupper" value="{$item['shareupper']}">
+                                    <span class="input-group-addon">积分</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-info">
+                    <div class="panel-heading">倒计时管理</div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">标题</label>
+                            <div class="col-sm-9">
+                                <input type="text" value="{$item['countdown']}" class="form-control" name="countdown" >
+                                <span class="help-block">例如:考研提醒</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">时间点</label>
+                            <div class="col-sm-9" >
+                                {php echo tpl_form_field_date('countdowntime', $item['countdowntime'], true)}
+                            </div>
+                        </div>
+                        <!-- <div class="form-group">
+                            <label class="col-sm-2 control-label">是否显示</label>
+                            <div class="col-sm-9">
+                                <label class="radio-inline">
+                                    <input type="radio" value="2"  name="time_display" {if isset($item['time_display'])} {if $item['time_display'] == 2 }checked{/if}{/if}>关闭</label>
+                                <label class="radio-inline">
+                                    <input type="radio" value="1"  name="time_display" {if !isset($item['time_display'])} checked{else} {if $item['time_display'] == 1 }checked{/if}{/if}>显示</label>
+                                <span class="help-block">默认显示</span>
+                            </div>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="panel panel-info">
+                    <div class="panel-heading">公告设置</div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">是否显示</label>
+                            <div class="col-sm-9">
+                                <label class="radio-inline">
+                                    <input type="radio" value="2"  name="is_display" {if isset($item['is_display'])} {if $item['is_display'] == 2 }checked{/if}{/if}>关闭</label>
+                                <label class="radio-inline">
+                                    <input type="radio" value="1"  name="is_display" {if !isset($item['is_display'])} checked{else} {if $item['is_display'] == 1 }checked{/if}{/if}>显示</label>
+                                <span class="help-block">默认显示</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">显示条数</label>
+                            <div class="col-sm-9">
+                                <input type="number" value="{$item['display_num']}" min="0" class="form-control" name="display_num" >
+                                <span class="help-block">默认显示(5)条</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-2">
+                        <input type="hidden" name="id" value="{$item['id']}">
+                        <input type="hidden" name="token" value="{$_W['token']}" />
+                        <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>

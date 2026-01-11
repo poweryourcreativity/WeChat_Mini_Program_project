@@ -1,0 +1,224 @@
+{template "common/header"}
+<style>
+    .xh-toast-block{ min-width: 300px; position:fixed; z-index: 9999; font-size: 18px; color: #e7e7e7; padding: 10px 20px; background: rgba(0,0,0,0.7); left: 50%; top: 50%; line-height: 40px; border-radius: 10px; text-align: center; margin-top: -30px; margin-left: -150px; }
+    
+    .skin-black .container{
+        min-width: 950px;
+    }
+</style>
+<ul class="nav nav-tabs">
+    <li {if $op == 'list'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('images',array('op'=>'list'))}" >轮播图管理</a>
+    </li>
+    <li {if $op == 'post'}class="active"{/if}>
+    <a href="{php echo $this->createWebUrl('images',array('op'=>'post'))}" >{if empty($inputid)}添加轮播图{else}修改轮播图{/if}</a>
+    </li>
+</ul>
+{if $op == 'list'}
+<div class="container"  style="margin-left: 0;background-color:transparent;width: 100%;">
+    <div class="row clearfix">
+        <div class="col-md-12 column">
+
+        </div>
+    </div>
+    <div class="row clearfix">
+        <p class="col-md-12">轮播图前台仅显示最新添加的3个图片</p>
+        <div class="col-md-12 column">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>标题</th>
+                    <th>缩略图</th>
+                    <th>跳转类型</th>
+                    <th>跳转链接</th>
+                    <th width="10%">状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+        {loop $list $item}
+                <tr>
+                    <td>{$item['id']}</td>
+                    <td>{$item['title']}</td>
+                    <td>
+                        <img src="{php echo tomedia($item['image'])}" alt="缩略图" width="80px">
+                    </td>
+                    <td>{$link_type[$item['type']]}</td>
+                    <td>{if $item['type']==1}
+                            {if $item['link']==1}
+                                我的勋章
+                            {elseif $item['link']==2}
+                                我的错题
+                            {elseif $item['link']==3}
+                                我的成绩
+                            {elseif $item['link']==4}
+                                个人中心
+                            {elseif $item['link']==5}
+                                模拟考试
+                            {elseif $item['link']==6}
+                                积分商城
+                            {/if}
+                        {elseif $item['type'] == 2}
+                            {$item['link']}
+                        {elseif $item['type'] == 3}
+                            文章:{$item['link']}
+                        {/if}
+                    </td>
+                    <td>
+                        <div class="btn {if $item['status'] == 2}btn-danger btn-sm{else}btn-info btn-sm{/if}" data="{$item['id']}" onclick="cstatus(this)">{if $item['status'] == 2}不显示{elseif $item['status'] == 1}已显示{/if}
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{php echo $this->createWebUrl('images', ['op' => 'post','id'=>$item['id']])}" class="btn btn-default btn-success btn-sm" >修改</a>
+                        <a href="{php echo $this->createWebUrl('images', ['op' => 'delete','id'=>$item['id']])}" class="btn btn-default btn-danger btn-sm" onclick="return confirm('此操作不可恢复，确认吗？'); return false;">删除
+                        </a>
+                    </td>
+                </tr>
+        {/loop}
+                </tbody>
+            </table>
+            {$page}
+        </div>
+    </div>
+</div>
+<script>
+    function cstatus(obj){
+        var obj = $(obj);
+        var id = obj.attr('data');
+        if(obj.hasClass('btn-danger')){
+            var status = 1;
+        }else{
+            var status = 2;
+        }
+        $.ajax({
+            type:'post',
+            url:"{php echo $this->createWebUrl('images',array('op'=>'cstatus'))}",
+            data:{id:id,status:status},
+            success:function(res){
+                var res = JSON.parse(res);
+                if(res.code == 200){
+                    if(status == 1){
+                        obj.removeClass('btn-danger');
+                        obj.addClass('btn-info');
+                        obj.html('已显示');
+                    }else{
+                        obj.removeClass('btn-info');
+                        obj.addClass('btn-danger');
+                        obj.html('已关闭');
+                    }
+                }else{
+                    xhToast(res.mess);
+                }
+            }
+        });
+    }
+    function xhToast(_text){
+        $('body').append("<div class='xh-toast-block'>"+_text+"</div>");
+        setTimeout(function(){
+            $('.xh-toast-block').remove();
+        },2000);
+    }
+</script>
+{elseif $op == 'post'}
+<form action="" method="post" class="form-horizontal form">
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">标题</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['title']}" class="form-control" name="title" >
+            <span class="help-block">图片标题</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">图片</label>
+        <div class="col-sm-9">
+            {php echo tpl_form_field_image('image',$item['image']);}
+            <span class="help-block">图片尺寸:750*242</span>
+        </div>
+    </div>
+
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">链接类型</label>
+        <div class="col-sm-9">
+            <select name="type"  class="form-control">
+                {loop $link_type $k $v}
+                <option name="types" value="{$k}" {if $item['type']==$k}selected{/if}>{$v}</option>
+                {/loop}
+            </select>
+            <div class="help-block"></div>
+        </div>
+    </div>
+    <div class="form-group type1" style="{if empty($item) || $item['type']==1}display:block;{else}display:none;{/if}">
+        <label class="col-sm-2 control-label" style="width:98px;">链接</label>
+        <div class="col-sm-9">
+            <select name="links_1" class="form-control">
+                <option value="1" {if $item['link']==1}selected{/if}>我的勋章</option>
+                <option value="2" {if $item['link']==2}selected{/if}>我的错题</option>
+                <option value="3" {if $item['link']==3}selected{/if}>我的成绩</option>
+                <option value="4" {if $item['link']==4}selected{/if}>个人中心</option>
+                <option value="5" {if $item['link']==5}selected{/if}>模拟考试</option>
+                <option value="6" {if $item['link']==6}selected{/if}>积分商城</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group type2" style="{if $item['type']==2}display:block;{else}display:none;{/if}">
+        <label class="col-sm-2 control-label" style="width:98px;">链接</label>
+        <div class="col-sm-9">
+            <input type="text" value="{$item['link']}" class="form-control" name="links_2" >
+            <span class="help-block">网址请填写完整链接</span>
+        </div>
+    </div>
+    <div class="form-group type3" style="{if $item['type']==3}display:block;{else}display:none;{/if}">
+        <label class="col-sm-2 control-label" style="width:98px;">文章</label>
+        <div class="col-sm-9">
+            <select name="links_3" class="form-control">
+                {loop $article $val}
+                <option value="{$val['id']}" {if $item['link']==$val['id']}selected{/if}>{$val['title']}</option>
+                {/loop}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;">状态</label>
+        <div class="col-sm-9">
+            <label class="radio-inline">
+                <input type="radio" value="2"  name="status" {if isset($item['status'])} {if $item['status'] == 2 }checked{/if}{/if}>关闭</label>
+            <label class="radio-inline">
+                <input type="radio" value="1"  name="status" {if !isset($item['status'])} checked{else} {if $item['status'] == 1 }checked{/if}{/if}>开启</label>
+            <span class="help-block">默认开启</span>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="col-sm-2 control-label" style="width:98px;"></label>
+        <div class="col-sm-2">
+            <input type="hidden" name="id" value="{$item['id']}">
+            <input type="hidden" name="token" value="{$_W['token']}" />
+            <input name="submit" type="submit" value="保存" class="btn btn-primary btn-block" />
+        </div>
+    </div>
+</form>
+<script>
+    $('select[name="type"]').click(function() {
+        var type = $('option[name="types"]:selected').val();
+        if(type == 1) {
+            $(".type1").show();
+            $(".type2").hide();
+            $(".type3").hide();
+        } else if(type == 2) {
+            $('.type1').hide();
+            $(".type2").show();
+            $(".type3").hide();
+        } else if(type == 3) {
+            $(".type1").hide();
+            $(".type2").hide();
+            $(".type3").show();
+        }
+
+    })
+</script>
+{/if}
+
+{template "common/footer"}
